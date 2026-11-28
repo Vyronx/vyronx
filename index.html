@@ -168,19 +168,52 @@
     <section id="hero-section" class="bg-blue-linktree min-h-screen flex items-center py-20 px-6 md:px-16 overflow-hidden">
         <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center gap-12 w-full pt-16">
             
-            <!-- Elemento Visual Animado -->
+            <!-- Elemento Visual Animado (Hub Digital) -->
             <div class="w-full md:w-1/2 relative h-[500px] flex justify-center items-center">
-                <!-- Celular central -->
-                <div class="absolute w-64 h-[450px] bg-gradient-to-br from-amber-600 to-amber-900 rounded-[2.5rem] border-8 border-yellow-800/30 shadow-2xl float-slow flex flex-col items-center pt-8 px-4 z-10">
-                    <div class="w-20 h-20 rounded-full bg-white/20 mb-4"></div>
-                    <div class="w-full h-10 rounded-full bg-white/20 mb-3"></div>
-                    <div class="w-full h-10 rounded-full bg-white/20 mb-3"></div>
+                
+                <!-- Painel Central (Wireframe / Glassmorphism) -->
+                <div class="absolute w-72 h-[400px] bg-white/10 backdrop-blur-md rounded-[2rem] border border-white/20 shadow-2xl float-slow flex flex-col p-6 z-10">
+                    <!-- Header simulado estilo macOS -->
+                    <div class="flex items-center gap-2 mb-8 border-b border-white/10 pb-4">
+                        <div class="w-3 h-3 rounded-full bg-[#ff5f56]"></div>
+                        <div class="w-3 h-3 rounded-full bg-[#ffbd2e]"></div>
+                        <div class="w-3 h-3 rounded-full bg-[#27c93f]"></div>
+                    </div>
+                    <!-- Linhas de Wireframe -->
+                    <div class="w-3/4 h-8 rounded-xl bg-white/20 mb-4"></div>
+                    <div class="w-full h-4 rounded-full bg-white/10 mb-3"></div>
+                    <div class="w-5/6 h-4 rounded-full bg-white/10 mb-8"></div>
+                    <!-- Grid simulado -->
+                    <div class="grid grid-cols-2 gap-4 flex-1">
+                        <div class="bg-white/10 rounded-xl h-full border border-white/5"></div>
+                        <div class="bg-white/10 rounded-xl h-full border border-white/5"></div>
+                    </div>
                 </div>
-                <!-- Ícones flutuando ao redor -->
-                <div class="absolute top-20 left-10 md:left-20 w-16 h-16 bg-green-400 rounded-2xl float-fast shadow-xl z-20 flex items-center justify-center text-white font-bold text-2xl">Spotify</div>
-                <div class="absolute bottom-32 left-16 md:left-28 w-20 h-20 bg-pink-500 rounded-full float-delayed shadow-xl z-20 flex items-center justify-center text-white font-bold text-xl">Insta</div>
-                <div class="absolute top-1/2 right-10 md:right-24 w-12 h-12 bg-yellow-400 rounded-full float-medium shadow-xl z-20"></div>
-                <div class="absolute bottom-20 right-20 w-16 h-16 bg-black rounded-2xl float-slow shadow-xl z-20 flex items-center justify-center text-white font-bold">X</div>
+
+                <!-- Satélite 1: Código (Projetos) -->
+                <div class="absolute top-16 left-8 md:left-12 w-16 h-16 bg-[#111827] rounded-2xl float-fast shadow-2xl z-20 flex items-center justify-center text-yellow-linktree font-mono font-black text-xl border border-gray-700">
+                    &lt;/&gt;
+                </div>
+
+                <!-- Satélite 2: Design (Galeria) -->
+                <div class="absolute bottom-24 left-10 md:left-20 w-20 h-20 bg-white/95 backdrop-blur rounded-[1.5rem] float-delayed shadow-xl z-20 flex flex-wrap p-3 gap-2 items-center justify-center rotate-6">
+                    <div class="w-5 h-5 rounded-full bg-pink-linktree"></div>
+                    <div class="w-5 h-5 rounded-full bg-blue-linktree"></div>
+                    <div class="w-5 h-5 rounded-full bg-yellow-linktree"></div>
+                    <div class="w-5 h-5 rounded-full bg-red-linktree"></div>
+                </div>
+
+                <!-- Satélite 3: Artigos/UX (Documentos) -->
+                <div class="absolute top-1/4 -right-2 md:right-8 w-16 h-20 bg-[#F3F4F6] rounded-xl float-medium shadow-2xl z-20 flex flex-col p-3 border-t-8 border-blue-linktree -rotate-12">
+                    <div class="w-full h-2 bg-gray-300 rounded-full mb-2"></div>
+                    <div class="w-3/4 h-2 bg-gray-300 rounded-full mb-2"></div>
+                    <div class="w-full h-2 bg-gray-300 rounded-full"></div>
+                </div>
+
+                <!-- Satélite 4: Reflexões (Ideias) -->
+                <div class="absolute bottom-16 right-4 md:right-16 w-[70px] h-[70px] bg-purple-linktree rounded-br-2xl shadow-xl float-slow z-20 flex items-center justify-center transform rotate-12 border border-purple-300">
+                    <svg class="w-8 h-8 text-purple-900 opacity-60" fill="currentColor" viewBox="0 0 24 24"><path d="M14.017 21v-7.391c0-5.704 3.731-9.57 8.983-10.609l.995 2.151c-2.432.917-3.995 3.638-3.995 5.849h4v10h-9.983zm-14.017 0v-7.391c0-5.704 3.748-9.57 9-10.609l.996 2.151c-2.433.917-3.996 3.638-3.996 5.849h3.983v10h-9.983z"/></svg>
+                </div>
             </div>
 
             <!-- Conteúdo em Texto -->
@@ -308,6 +341,7 @@
                     </div>
                     <div class="p-6">
                         <p class="text-sm text-gray-800 leading-relaxed font-medium">
+                            <span class="font-bold mr-2">gabrielnaldi</span>
                             <span class="galeria-legenda">Legenda...</span>
                         </p>
                     </div>
@@ -399,7 +433,7 @@
         </div>
     </section>
 
-    <!-- SEÇÃO 4: Verde/Bege Claro -->
+    <!-- SEÇÃO 5: Verde/Bege Claro -->
     <section id="green-section" class="bg-green-linktree min-h-screen flex items-center py-20 px-6 md:px-16 overflow-hidden">
         <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center gap-12 w-full">
             <div class="w-full md:w-1/2 flex justify-center items-center">
