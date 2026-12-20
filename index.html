@@ -74,7 +74,7 @@
                     <a href="#artigos" id="artigos-link" onclick="handleNavClick('artigos')" class="nav-item relative z-10 px-5 py-2.5 text-base text-gray-600 font-semibold hover:text-black transition-colors rounded-full">Textos</a>
                     <a href="#galeria" id="galeria-link" onclick="handleNavClick('galeria')" class="nav-item relative z-10 px-5 py-2.5 text-base text-gray-600 font-semibold hover:text-black transition-colors rounded-full hidden md:block">Galeria</a>
                     <a href="#reflexoes" id="reflexoes-link" onclick="handleNavClick('reflexoes')" class="nav-item relative z-10 px-5 py-2.5 text-base text-gray-600 font-semibold hover:text-black transition-colors rounded-full hidden md:block">Reflexões</a>
-                    <a href="#" id="solutions-link" class="nav-item relative z-10 px-5 py-2.5 text-gray-600 font-semibold hover:text-black transition-colors rounded-full hidden lg:block">Solutions</a>
+                    <a href="#projetos" id="projetos-link" onclick="handleNavClick('projetos')" class="nav-item relative z-10 px-5 py-2.5 text-gray-600 font-semibold hover:text-black transition-colors rounded-full hidden lg:block">Projetos</a>
                 </nav>
 
                 <!-- Menu Hambúrguer -->
@@ -227,6 +227,313 @@
                 <button class="bg-yellow-linktree text-black font-bold py-4 px-8 rounded-full text-lg hover:scale-105 transition-transform duration-300">
                     Esse botão não funciona
                 </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- SEÇÃO PROJETOS (Ecossistema Apple) -->
+    <section id="projetos" class="min-h-screen flex flex-col justify-center py-24 px-6 md:px-16 relative overflow-hidden bg-gray-900 border-b-2 border-gray-800" style="background-image: url('./wallpaper-projetos.jpg'); background-size: cover; background-position: center; background-attachment: fixed;">
+        <!-- Overlay de desfoque/escurecimento reduzido -->
+        <div class="absolute inset-0 bg-black/20 backdrop-blur-[2px]"></div>
+        
+        <div id="projetos-wrapper" class="max-w-7xl mx-auto w-full pt-16 relative z-10 flex flex-col h-full transition-all duration-300">
+            
+            <!-- Botão Voltar para Home / Bloquear (Oculto Inicialmente) -->
+            <div id="projetos-home-btn" class="hidden mb-10 flex justify-center transition-all duration-500 opacity-0">
+                <button onclick="lockScreen()" class="flex items-center gap-2 bg-white/20 backdrop-blur-xl text-white font-bold py-2.5 px-6 rounded-full shadow-sm hover:bg-white/30 hover:-translate-y-1 transition-all border border-white/20">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+                    Bloquear Tela
+                </button>
+            </div>
+
+            <!-- VIEW 1: TELA DE BLOQUEIO (LOCK SCREEN) -->
+            <div id="projetos-lock-screen" class="transition-all duration-500 opacity-100 transform translate-y-0">
+                <!-- Header Tela de Bloqueio (Relógio Dinâmico) -->
+                <div class="text-center mb-10">
+                    <div id="lock-date" class="text-xl text-white/90 font-medium mb-1 drop-shadow-md">Terça-feira, 1 de Dezembro</div>
+                    <h2 id="lock-time" class="text-7xl md:text-8xl font-black text-white tracking-tight mb-4 drop-shadow-lg font-mono">12:28</h2>
+                </div>
+
+                <!-- Notificações -->
+                <div class="flex flex-col gap-3 mb-12 w-full max-w-lg mx-auto relative z-10">
+                    <!-- Notificação 1 -->
+                    <div onclick="unlockScreen()" class="bg-white/30 backdrop-blur-xl border border-white/20 rounded-3xl p-4 shadow-xl hover:bg-white/40 transition-all duration-300 cursor-pointer flex gap-4 items-start group">
+                        <div class="w-12 h-12 rounded-[1rem] bg-gradient-to-br from-blue-400 to-blue-600 flex items-center justify-center shadow-inner border border-white/30 flex-shrink-0">
+                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"></path></svg>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <div class="flex justify-between items-baseline mb-0.5">
+                                <h4 class="font-bold text-gray-900 text-sm drop-shadow-sm">Vyronx Core</h4>
+                                <span class="text-xs text-gray-800/70 font-medium">agora</span>
+                            </div>
+                            <h5 class="text-gray-900 text-sm font-semibold mb-0.5">Finalizado</h5>
+                            <p class="text-gray-800 text-[13px] font-medium leading-snug line-clamp-2">A base de todo o sistema do portfólio, integrada ao Sanity CMS com sucesso.</p>
+                        </div>
+                    </div>
+
+                    <!-- Notificação 2 -->
+                    <div onclick="unlockScreen()" class="bg-white/30 backdrop-blur-xl border border-white/20 rounded-3xl p-4 shadow-xl hover:bg-white/40 transition-all duration-300 cursor-pointer flex gap-4 items-start group">
+                        <div class="w-12 h-12 rounded-[1rem] bg-gradient-to-br from-purple-400 to-purple-600 flex items-center justify-center shadow-inner border border-white/30 flex-shrink-0">
+                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <div class="flex justify-between items-baseline mb-0.5">
+                                <h4 class="font-bold text-gray-900 text-sm drop-shadow-sm">Galeria V2</h4>
+                                <span class="text-xs text-gray-800/70 font-medium">10m</span>
+                            </div>
+                            <h5 class="text-gray-900 text-sm font-semibold mb-0.5">Em Progresso</h5>
+                            <p class="text-gray-800 text-[13px] font-medium leading-snug line-clamp-2">Nova experiência visual para o acervo de imagens usando sistema Masonry.</p>
+                        </div>
+                    </div>
+
+                    <!-- Notificação 3 -->
+                    <div onclick="unlockScreen()" class="bg-white/20 backdrop-blur-xl border border-white/20 rounded-3xl p-4 shadow-xl hover:bg-white/30 transition-all duration-300 cursor-pointer flex gap-4 items-start group">
+                        <div class="w-12 h-12 rounded-[1rem] bg-gradient-to-br from-gray-500 to-gray-700 flex items-center justify-center shadow-inner border border-white/30 flex-shrink-0 opacity-80">
+                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path></svg>
+                        </div>
+                        <div class="flex-1 min-w-0 opacity-80">
+                            <div class="flex justify-between items-baseline mb-0.5">
+                                <h4 class="font-bold text-white text-sm drop-shadow-sm">Em breve</h4>
+                                <span class="text-xs text-white/70 font-medium">1h</span>
+                            </div>
+                            <h5 class="text-white text-sm font-semibold mb-0.5">Ideia</h5>
+                            <p class="text-white/80 text-[13px] font-medium leading-snug line-clamp-2">Espaço reservado para o próximo grande projeto do ecossistema.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Botão de "Desbloquear" -->
+                <div class="mt-8 text-center flex flex-col items-center">
+                    <button onclick="unlockScreen()" class="group flex items-center gap-3 bg-white/20 backdrop-blur-xl border border-white/30 text-white font-bold py-3.5 px-8 rounded-full text-lg shadow-2xl hover:bg-white/30 hover:-translate-y-1 transition-all">
+                        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M8 11V7a4 4 0 118 0m-4 8v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z"></path></svg>
+                        Desbloquear para ver projetos
+                    </button>
+                </div>
+            </div>
+
+            <!-- VIEW 2: TELA INICIAL (WIDGETS) - Oculta por padrão -->
+            <div id="projetos-home-screen" class="hidden transition-all duration-500 opacity-0 transform translate-y-8">
+                <div class="text-center mb-16">
+                    <h2 class="text-4xl md:text-6xl font-black text-white tracking-tight mb-4 drop-shadow-lg">Projetos</h2>
+                    <p class="text-gray-100 text-lg max-w-2xl mx-auto font-medium drop-shadow-md">Meus trabalhos finalizados e planos futuros</p>
+                </div>
+
+                <!-- Widgets -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12 w-full max-w-5xl mx-auto relative z-10">
+                    <!-- Widget 1 -->
+                    <div onclick="openDesktopApp('Vyronx Core')" class="bg-white/10 backdrop-blur-2xl border border-white/20 rounded-[2.5rem] p-6 aspect-square shadow-2xl hover:scale-105 hover:bg-white/15 transition-all duration-300 cursor-pointer flex flex-col justify-between group">
+                        <div class="flex justify-between items-start">
+                            <div class="w-14 h-14 rounded-[1.25rem] bg-gradient-to-br from-blue-400 to-blue-600 flex items-center justify-center shadow-lg border border-white/20">
+                                <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"></path></svg>
+                            </div>
+                            <span class="bg-white/20 text-white text-xs font-bold px-3 py-1.5 rounded-full backdrop-blur-md border border-white/10 shadow-sm">Finalizado</span>
+                        </div>
+                        <div>
+                            <h3 class="text-2xl font-bold text-white mb-2 drop-shadow-md">Vyronx Core</h3>
+                            <p class="text-white/80 text-sm font-medium line-clamp-2">A base de todo o sistema do portfólio, integrada ao Sanity CMS.</p>
+                        </div>
+                    </div>
+
+                    <!-- Widget 2 -->
+                    <div onclick="openDesktopApp('Galeria V2')" class="bg-white/10 backdrop-blur-2xl border border-white/20 rounded-[2.5rem] p-6 aspect-square md:aspect-auto md:col-span-2 lg:col-span-1 shadow-2xl hover:scale-105 hover:bg-white/15 transition-all duration-300 cursor-pointer flex flex-col justify-between group">
+                        <div class="flex justify-between items-start">
+                            <div class="w-14 h-14 rounded-[1.25rem] bg-gradient-to-br from-purple-400 to-purple-600 flex items-center justify-center shadow-lg border border-white/20">
+                                <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                            </div>
+                            <span class="bg-white/20 text-white text-xs font-bold px-3 py-1.5 rounded-full backdrop-blur-md border border-white/10 shadow-sm">Em Progresso</span>
+                        </div>
+                        <div>
+                            <h3 class="text-2xl font-bold text-white mb-2 drop-shadow-md">Galeria V2</h3>
+                            <p class="text-white/80 text-sm font-medium line-clamp-2">Nova experiência visual para o acervo de imagens com Masonry.</p>
+                        </div>
+                    </div>
+
+                    <!-- Widget 3 -->
+                    <div onclick="openDesktopApp('Ideia: Em Breve')" class="bg-white/5 backdrop-blur-2xl border border-white/10 rounded-[2.5rem] p-6 aspect-square shadow-2xl hover:scale-105 hover:bg-white/10 transition-all duration-300 cursor-pointer flex flex-col justify-between group md:hidden lg:flex">
+                        <div class="flex justify-between items-start">
+                            <div class="w-14 h-14 rounded-[1.25rem] bg-gradient-to-br from-gray-700 to-gray-900 flex items-center justify-center shadow-lg border border-gray-600">
+                                <svg class="w-7 h-7 text-white/50" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path></svg>
+                            </div>
+                            <span class="bg-black/20 text-white/60 text-xs font-bold px-3 py-1.5 rounded-full backdrop-blur-md border border-white/5 shadow-sm">Ideia</span>
+                        </div>
+                        <div>
+                            <h3 class="text-2xl font-bold text-white/70 mb-2 drop-shadow-md">Em breve</h3>
+                            <p class="text-white/40 text-sm font-medium line-clamp-2">Espaço reservado para o próximo grande projeto do ecossistema.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VIEW 3: ÁREA DE TRABALHO (DESKTOP) - Oculta por padrão -->
+            <div id="projetos-desktop-screen" class="hidden transition-all duration-500 opacity-0 scale-95 flex flex-col h-full flex-1 w-full relative z-20 pt-0">
+                
+                <!-- 1. Barra de Status / Menu (iOS no mobile, macOS no desktop) -->
+                <div class="w-full flex justify-between items-center px-6 py-2.5 mb-4 text-white text-xs font-medium tracking-wide bg-black/20 backdrop-blur-md rounded-full border border-white/10 shadow-sm -mt-4">
+                    <!-- Esquerda (Logo / File Menu) -->
+                    <div class="flex items-center gap-4">
+                        <span onclick="closeDesktopApp()" class="md:hidden cursor-pointer hover:text-white/70 flex items-center" title="Voltar"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg></span>
+                        <span id="desktop-mobile-time" class="md:hidden font-bold">12:28</span>
+                        <div class="hidden md:flex items-center gap-6">
+                            <span onclick="closeDesktopApp()" title="Voltar aos Widgets" class="font-black tracking-wider cursor-pointer hover:text-white/70 flex items-center gap-2">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                                VyronxOS
+                            </span>
+                            <span onclick="closeDesktopAndNav('artigos')" class="cursor-pointer hover:text-white/70 font-semibold transition-colors">Textos</span>
+                            <span onclick="closeDesktopAndNav('galeria')" class="cursor-pointer hover:text-white/70 font-semibold transition-colors">Galeria</span>
+                            <span onclick="closeDesktopAndNav('reflexoes')" class="cursor-pointer hover:text-white/70 font-semibold transition-colors">Reflexões</span>
+                        </div>
+                    </div>
+
+                    <!-- Centro (Notch Simulado no Celular) -->
+                    <div class="md:hidden w-24 h-5 bg-black rounded-full absolute left-1/2 -translate-x-1/2 top-2 flex justify-end items-center px-1.5 shadow-inner">
+                        <div class="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse opacity-80"></div>
+                    </div>
+
+                    <!-- Direita (Ícones de Bateria/Wi-Fi/Hora/Fullscreen) -->
+                    <div class="flex items-center gap-2 md:gap-3">
+                        <svg class="w-4 h-4 md:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.906 14.142 0M1.394 9.393c5.857-5.857 15.355-5.857 21.213 0"></path></svg>
+                        <svg class="w-4 h-4 md:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 12v8m4-4v4m4-8v8m4-12v12"></path></svg>
+                        <button onclick="toggleHamburgerMenu(event)" class="md:hidden ml-1 text-white hover:text-white/70 focus:outline-none transition-colors"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg></button>
+                        <svg class="w-4 h-4 hidden md:block cursor-pointer hover:text-white/70" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                        <svg class="w-4 h-4 hidden md:block cursor-pointer hover:text-white/70" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+                        <!-- Botão de Tela Cheia (Fullscreen) exclusivo da Área de Trabalho -->
+                        <svg onclick="toggleFullScreen()" title="Tela Cheia" class="w-4 h-4 hidden md:block cursor-pointer hover:text-white/70 transition-colors ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"></path></svg>
+                        <span id="desktop-time" class="hidden md:block font-bold ml-2">Ter 1 Dez 12:28</span>
+                    </div>
+                </div>
+
+                <!-- 2. Grid de Apps (Área de Trabalho) -->
+                <div class="flex-1 w-full max-w-5xl mx-auto px-4 md:px-8">
+                    <div class="flex flex-wrap gap-6 md:gap-10">
+                        
+                        <!-- App 1: Vyronx Core -->
+                        <div onclick="abrirJanela('Vyronx Core')" class="flex flex-col items-center gap-2 cursor-pointer group w-16 md:w-20">
+                            <div class="w-16 h-16 md:w-20 md:h-20 rounded-2xl bg-gradient-to-br from-blue-400 to-blue-600 flex items-center justify-center shadow-lg border border-white/20 group-hover:scale-105 transition-transform relative">
+                                <svg class="w-8 h-8 md:w-10 md:h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"></path></svg>
+                            </div>
+                            <span class="text-white text-[11px] md:text-xs font-semibold drop-shadow-md text-center bg-black/20 px-2 py-0.5 rounded-md w-full truncate border border-white/5">Core</span>
+                        </div>
+
+                        <!-- App 2: Galeria V2 -->
+                        <div onclick="abrirJanela('Galeria V2')" class="flex flex-col items-center gap-2 cursor-pointer group w-16 md:w-20">
+                            <div class="w-16 h-16 md:w-20 md:h-20 rounded-2xl bg-gradient-to-br from-purple-400 to-purple-600 flex items-center justify-center shadow-lg border border-white/20 group-hover:scale-105 transition-transform relative">
+                                <svg class="w-8 h-8 md:w-10 md:h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                                <!-- Badge de notificação do iOS -->
+                                <div class="absolute -top-1.5 -right-1.5 w-6 h-6 bg-red-500 rounded-full border-2 border-white flex items-center justify-center text-[11px] text-white font-bold shadow-sm">1</div>
+                            </div>
+                            <span class="text-white text-[11px] md:text-xs font-semibold drop-shadow-md text-center bg-black/20 px-2 py-0.5 rounded-md w-full truncate border border-white/5">Galeria</span>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- 3. A Dock (Base) -->
+                <div class="mt-auto mb-8 md:mb-6 flex justify-center w-full">
+                    <div class="bg-white/10 backdrop-blur-2xl border border-white/20 rounded-3xl p-3 shadow-2xl flex items-center gap-3">
+                        
+                        <!-- Ícone do Launchpad (Botão Voltar) -->
+                        <div onclick="closeDesktopApp()" class="w-12 h-12 md:w-14 md:h-14 rounded-2xl bg-gradient-to-br from-gray-100 to-gray-300 flex items-center justify-center shadow-md cursor-pointer hover:-translate-y-2 hover:scale-110 transition-all duration-300 relative group">
+                            <div class="grid grid-cols-3 gap-1 p-2">
+                                <div class="w-1.5 h-1.5 bg-gray-500 rounded-sm"></div><div class="w-1.5 h-1.5 bg-gray-500 rounded-sm"></div><div class="w-1.5 h-1.5 bg-gray-500 rounded-sm"></div>
+                                <div class="w-1.5 h-1.5 bg-gray-500 rounded-sm"></div><div class="w-1.5 h-1.5 bg-gray-500 rounded-sm"></div><div class="w-1.5 h-1.5 bg-gray-500 rounded-sm"></div>
+                                <div class="w-1.5 h-1.5 bg-gray-500 rounded-sm"></div><div class="w-1.5 h-1.5 bg-gray-500 rounded-sm"></div><div class="w-1.5 h-1.5 bg-gray-500 rounded-sm"></div>
+                            </div>
+                            <!-- Tooltip estilo macOS -->
+                            <div class="absolute -top-12 opacity-0 group-hover:opacity-100 bg-black/80 text-white text-[11px] font-medium px-3 py-1.5 rounded-lg transition-opacity whitespace-nowrap pointer-events-none shadow-lg">Voltar aos Widgets</div>
+                        </div>
+
+                        <div class="w-px h-10 bg-white/20 mx-2"></div> <!-- Divisor -->
+
+                        <!-- Ícone Safari/Navegador -->
+                        <div onclick="abrirJanela('Navegador')" class="w-12 h-12 md:w-14 md:h-14 rounded-2xl bg-gradient-to-br from-blue-100 to-blue-200 flex items-center justify-center shadow-md cursor-pointer hover:-translate-y-2 hover:scale-110 transition-all duration-300 relative group border border-white/50">
+                            <svg class="w-8 h-8 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"></path></svg>
+                            <div class="absolute -top-12 opacity-0 group-hover:opacity-100 bg-black/80 text-white text-[11px] font-medium px-3 py-1.5 rounded-lg transition-opacity whitespace-nowrap pointer-events-none shadow-lg">Navegador</div>
+                        </div>
+
+                        <!-- Ícone Terminal/Config -->
+                        <div onclick="abrirJanela('Terminal')" class="w-12 h-12 md:w-14 md:h-14 rounded-2xl bg-gradient-to-br from-gray-800 to-gray-900 flex items-center justify-center shadow-md cursor-pointer hover:-translate-y-2 hover:scale-110 transition-all duration-300 relative group border border-gray-600">
+                            <svg class="w-7 h-7 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 9l3 3-3 3m5 0h3M4 18h16a2 2 0 002-2V6a2 2 0 00-2-2H4a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                            <div class="absolute -top-12 opacity-0 group-hover:opacity-100 bg-black/80 text-white text-[11px] font-medium px-3 py-1.5 rounded-lg transition-opacity whitespace-nowrap pointer-events-none shadow-lg">Terminal</div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- JANELA DO PROJETO: Vyronx Core -->
+                <div id="window-vyronx-core" class="hidden absolute top-12 left-1/2 -translate-x-1/2 w-[95%] md:w-[90%] max-w-4xl bg-[#1e1e1e] rounded-xl border border-gray-700 shadow-2xl flex flex-col z-50 overflow-hidden transition-all duration-300 origin-center scale-95 opacity-0">
+                    <!-- Barra de Título (macOS style) -->
+                    <div class="bg-[#2d2d2d] px-4 py-3 flex items-center justify-between border-b border-gray-700 select-none cursor-default">
+                        <div class="flex items-center gap-2">
+                            <button onclick="closeWindow('window-vyronx-core')" class="w-3.5 h-3.5 rounded-full bg-[#ff5f56] hover:bg-red-400 flex items-center justify-center group outline-none"><svg class="w-2.5 h-2.5 text-red-900 opacity-0 group-hover:opacity-100 transition-opacity" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"></path></svg></button>
+                            <button onclick="minimizeWindow('window-vyronx-core')" class="w-3.5 h-3.5 rounded-full bg-[#ffbd2e] hover:bg-yellow-400 flex items-center justify-center group outline-none"><svg class="w-2.5 h-2.5 text-yellow-900 opacity-0 group-hover:opacity-100 transition-opacity" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M20 12H4"></path></svg></button>
+                            <button onclick="maximizeWindow('window-vyronx-core')" class="w-3.5 h-3.5 rounded-full bg-[#27c93f] hover:bg-green-400 flex items-center justify-center group outline-none"><svg class="w-2.5 h-2.5 text-green-900 opacity-0 group-hover:opacity-100 transition-opacity" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M8 3v3a2 2 0 01-2 2H3m18 0h-3a2 2 0 01-2-2V3m0 18v-3a2 2 0 012-2h3M3 16h3a2 2 0 012 2v3"></path></svg></button>
+                        </div>
+                        <div class="text-gray-300 text-xs font-semibold tracking-wide">Vyronx Core</div>
+                        <div class="w-14"></div> <!-- Espaçador para manter o título centralizado -->
+                    </div>
+
+                    <!-- Corpo da Janela (2 Colunas) -->
+                    <div class="flex flex-col md:flex-row flex-1 bg-[#1e1e1e] h-[60vh] md:h-[500px] overflow-hidden">
+                        <!-- Sidebar de Informações -->
+                        <div class="w-full md:w-64 bg-[#252525] p-6 flex flex-col border-r border-gray-700 overflow-y-auto [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-gray-700 [&::-webkit-scrollbar-thumb]:rounded-full">
+                            <!-- Ícone -->
+                            <div class="w-16 h-16 rounded-[1.25rem] bg-gradient-to-br from-blue-400 to-blue-600 flex items-center justify-center shadow-lg border border-gray-600 mb-4 flex-shrink-0">
+                                <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"></path></svg>
+                            </div>
+                            <h3 class="text-white font-bold text-xl mb-1">Vyronx Core</h3>
+                            <span class="text-blue-400 text-xs font-semibold mb-6">Versão 20.7</span>
+
+                            <!-- Tecnologias -->
+                            <div class="mb-6">
+                                <h4 class="text-gray-400 text-[10px] uppercase tracking-wider font-bold mb-2">Tecnologias</h4>
+                                <div class="flex flex-wrap gap-2">
+                                    <span class="bg-gray-800 text-gray-200 text-[11px] px-2 py-1 rounded-md font-medium border border-gray-700">HTML/Tailwind</span>
+                                    <span class="bg-gray-800 text-gray-200 text-[11px] px-2 py-1 rounded-md font-medium border border-gray-700">Sanity CMS</span>
+                                    <span class="bg-gray-800 text-gray-200 text-[11px] px-2 py-1 rounded-md font-medium border border-gray-700">JavaScript Vanilla</span>
+                                </div>
+                            </div>
+
+                            <!-- Data -->
+                            <div class="mb-6">
+                                <h4 class="text-gray-400 text-[10px] uppercase tracking-wider font-bold mb-2">Data</h4>
+                                <p class="text-gray-300 text-xs font-medium">Dezembro 2026</p>
+                            </div>
+
+                            <!-- Botões de Ação -->
+                            <div class="mt-auto pt-4 flex flex-col gap-3">
+                                <a href="#" class="w-full bg-blue-600 text-white text-xs font-bold py-2.5 rounded-lg text-center hover:bg-blue-500 transition-colors shadow-lg shadow-blue-900/20">Abrir Projeto</a>
+                                <a href="#" class="w-full bg-[#333] text-gray-300 text-xs font-bold py-2.5 rounded-lg text-center hover:bg-[#444] transition-colors border border-gray-600">Ver no GitHub</a>
+                            </div>
+                        </div>
+
+                        <!-- Conteúdo Principal -->
+                        <div class="flex-1 p-6 md:p-8 overflow-y-auto [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-gray-700 [&::-webkit-scrollbar-thumb]:rounded-full">
+                            <h2 class="text-2xl md:text-3xl font-black text-white mb-4">O Coração do VyronxOS</h2>
+                            <p class="text-gray-300 text-sm leading-relaxed mb-6 font-medium">
+                                O Vyronx Core é a fundação do meu portfólio pessoal. Projetado para simular a experiência de um sistema operacional de desktop dentro do navegador, unindo a estética do macOS à filosofia do neo-brutalismo que uso no restante do site.
+                            </p>
+                            
+                            <!-- Imagem/Mockup Principal -->
+                            <div class="rounded-xl overflow-hidden border border-gray-700 mb-8 bg-[#111] aspect-video flex items-center justify-center relative group">
+                                <div class="absolute inset-0 bg-gradient-to-tr from-blue-900/20 to-transparent"></div>
+                                <svg class="w-16 h-16 text-gray-700 relative z-10 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                            </div>
+
+                            <h3 class="text-lg font-bold text-white mb-4">Principais Desafios</h3>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div class="bg-[#2a2a2a] p-4 rounded-xl border border-gray-700">
+                                    <h4 class="text-blue-400 text-sm font-bold mb-2">Estado e Navegação</h4>
+                                    <p class="text-gray-400 text-xs font-medium leading-relaxed">Gerenciar o fluxo de tela de bloqueio, widgets e desktop via Vanilla JS, mantendo a imersão (tela cheia, scroll travado).</p>
+                                </div>
+                                <div class="bg-[#2a2a2a] p-4 rounded-xl border border-gray-700">
+                                    <h4 class="text-purple-400 text-sm font-bold mb-2">Sanity CMS</h4>
+                                    <p class="text-gray-400 text-xs font-medium leading-relaxed">Integração nativa com a API do Sanity usando GROQ queries para popular Galeria e Artigos sem frameworks reativos.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
             </div>
         </div>
     </section>
@@ -503,11 +810,11 @@
         </div>
         <div class="flex-1 overflow-y-auto py-6 px-4 flex flex-col gap-2">
             <h3 class="text-[11px] font-bold text-gray-400 tracking-wider uppercase mb-2 px-4">Seções do Site</h3>
+            <a href="#projetos" onclick="handleMenuClick('projetos')" class="block px-4 py-3.5 text-gray-700 font-semibold hover:bg-gray-50 rounded-2xl transition-colors">Projetos</a>
             <a href="#artigos" onclick="handleMenuClick('artigos')" class="block px-4 py-3.5 text-gray-700 font-semibold hover:bg-gray-50 rounded-2xl transition-colors">Textos</a>
             <a href="#galeria" onclick="handleMenuClick('galeria')" class="block px-4 py-3.5 text-gray-700 font-semibold hover:bg-gray-50 rounded-2xl transition-colors">Galeria Visual</a>
             <a href="#reflexoes" onclick="handleMenuClick('reflexoes')" class="block px-4 py-3.5 text-gray-700 font-semibold hover:bg-gray-50 rounded-2xl transition-colors">Reflexões</a>
             <a href="#" class="block px-4 py-3.5 text-gray-700 font-semibold hover:bg-gray-50 rounded-2xl transition-colors">Resources</a>
-            <a href="#" class="block px-4 py-3.5 text-gray-700 font-semibold hover:bg-gray-50 rounded-2xl transition-colors">Solutions</a>
             
             <div class="mt-auto pt-6 border-t border-gray-100 flex flex-col gap-3 px-2">
                 <a href="#" class="w-full text-center text-gray-600 font-semibold hover:text-black transition-colors py-3 hover:bg-gray-50 rounded-xl">Log in</a>
@@ -580,10 +887,293 @@
             menu.addEventListener('mouseleave', close);
         };
 
-        setupMegaMenu('solutions-link', 'mega-menu');
+        setupMegaMenu('projetos-link', 'mega-menu');
         setupMegaMenu('artigos-link', 'artigos-mega-menu');
         setupMegaMenu('galeria-link', 'galeria-mega-menu');
         setupMegaMenu('reflexoes-link', 'reflexoes-mega-menu');
+
+        // ==========================================
+        // RELÓGIO & TELA DE BLOQUEIO (Projetos)
+        // ==========================================
+        function updateClock() {
+            const now = new Date();
+            
+            // Format time
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const timeString = `${hours}:${minutes}`;
+            
+            // Format date
+            const diasSemana = ['Domingo', 'Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado'];
+            const meses = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+            
+            const diaSemana = diasSemana[now.getDay()];
+            const dia = now.getDate();
+            const mes = meses[now.getMonth()];
+            
+            const dateString = `${diaSemana}, ${dia} de ${mes}`;
+            
+            const lockTime = document.getElementById('lock-time');
+            const lockDate = document.getElementById('lock-date');
+            const deskTime = document.getElementById('desktop-time');
+            const deskMobileTime = document.getElementById('desktop-mobile-time');
+            
+            if (lockTime) lockTime.textContent = timeString;
+            if (lockDate) lockDate.textContent = dateString;
+            
+            // Format for desktop bar
+            const shortDiaSemana = diaSemana.substring(0, 3);
+            const shortMes = mes.substring(0, 3);
+            const deskDateString = `${shortDiaSemana}, ${dia} ${shortMes} ${timeString}`;
+            
+            if (deskTime) deskTime.textContent = deskDateString;
+            if (deskMobileTime) deskMobileTime.textContent = timeString;
+        }
+
+        // Start clock
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        window.unlockScreen = () => {
+            const lockScreenEl = document.getElementById('projetos-lock-screen');
+            const homeScreenEl = document.getElementById('projetos-home-screen');
+            const desktopScreenEl = document.getElementById('projetos-desktop-screen');
+            const lockBtn = document.getElementById('projetos-home-btn');
+            
+            // Força a área de trabalho a sumir se estiver aberta (failsafe)
+            if(desktopScreenEl) {
+                desktopScreenEl.classList.add('hidden');
+                desktopScreenEl.classList.remove('opacity-100', 'scale-100');
+                desktopScreenEl.classList.add('opacity-0', 'scale-95');
+                document.body.style.overflow = '';
+            }
+
+            // Fade out Lock Screen
+            lockScreenEl.classList.remove('opacity-100', 'translate-y-0');
+            lockScreenEl.classList.add('opacity-0', '-translate-y-8');
+            
+            setTimeout(() => {
+                lockScreenEl.classList.add('hidden');
+                
+                // Show Home Screen (Widgets)
+                homeScreenEl.classList.remove('hidden');
+                lockBtn.classList.remove('hidden');
+                
+                // Allow small delay for display:block to apply before animating opacity
+                setTimeout(() => {
+                    homeScreenEl.classList.remove('opacity-0', 'translate-y-8');
+                    homeScreenEl.classList.add('opacity-100', 'translate-y-0');
+                    lockBtn.classList.remove('opacity-0');
+                    lockBtn.classList.add('opacity-100');
+                }, 50);
+            }, 300);
+            
+            activeSection = 'projetos';
+        };
+
+        window.lockScreen = () => {
+            const lockScreenEl = document.getElementById('projetos-lock-screen');
+            const homeScreenEl = document.getElementById('projetos-home-screen');
+            const lockBtn = document.getElementById('projetos-home-btn');
+            
+            // Fade out Home Screen
+            homeScreenEl.classList.remove('opacity-100', 'translate-y-0');
+            homeScreenEl.classList.add('opacity-0', 'translate-y-8');
+            lockBtn.classList.remove('opacity-100');
+            lockBtn.classList.add('opacity-0');
+            
+            setTimeout(() => {
+                homeScreenEl.classList.add('hidden');
+                lockBtn.classList.add('hidden');
+                
+                // Show Lock Screen
+                lockScreenEl.classList.remove('hidden');
+                
+                setTimeout(() => {
+                    lockScreenEl.classList.remove('opacity-0', '-translate-y-8');
+                    lockScreenEl.classList.add('opacity-100', 'translate-y-0');
+                }, 50);
+            }, 300);
+            
+            activeSection = null;
+        };
+
+        window.openDesktopApp = (projectName) => {
+            const homeScreenEl = document.getElementById('projetos-home-screen');
+            const desktopScreenEl = document.getElementById('projetos-desktop-screen');
+            const lockBtn = document.getElementById('projetos-home-btn');
+            const projetosSection = document.getElementById('projetos');
+            const projetosWrapper = document.getElementById('projetos-wrapper');
+            const mainNav = document.getElementById('main-nav');
+            
+            // Imersão Total: Ajusta para 100vh e bloqueia o scroll
+            document.body.style.overflow = 'hidden';
+            projetosSection.scrollIntoView({ behavior: 'smooth' });
+            
+            // Oculta a Navbar global e maximiza o espaço da Área de Trabalho
+            if (mainNav) mainNav.classList.add('opacity-0', 'pointer-events-none');
+            projetosSection.classList.remove('py-24');
+            projetosSection.classList.add('py-4', 'h-screen');
+            if (projetosWrapper) {
+                projetosWrapper.classList.remove('pt-16');
+                projetosWrapper.classList.add('pt-2');
+            }
+            
+            // Oculta os Widgets com animação
+            homeScreenEl.classList.remove('opacity-100', 'translate-y-0');
+            homeScreenEl.classList.add('opacity-0', 'translate-y-8');
+            if (lockBtn) {
+                lockBtn.classList.remove('opacity-100');
+                lockBtn.classList.add('opacity-0');
+            }
+            
+            setTimeout(() => {
+                homeScreenEl.classList.add('hidden');
+                if (lockBtn) lockBtn.classList.add('hidden');
+                
+                // Mostra a Área de Trabalho e a Dock
+                desktopScreenEl.classList.remove('hidden');
+                
+                // Delay minúsculo para aplicar a transição do Tailwind corretamente
+                setTimeout(() => {
+                    desktopScreenEl.classList.remove('opacity-0', 'scale-95');
+                    desktopScreenEl.classList.add('opacity-100', 'scale-100');
+                }, 50);
+            }, 300);
+        };
+
+        window.closeDesktopAndNav = (sectionId) => {
+            closeDesktopApp();
+            setTimeout(() => {
+                handleNavClick(sectionId);
+            }, 400); // Aguarda o fade out do desktop
+        };
+
+        window.toggleFullScreen = () => {
+            const projetosSection = document.getElementById('projetos');
+            if (!document.fullscreenElement) {
+                // Foca a tela cheia EXCLUSIVAMENTE na seção Projetos (isola do resto do site)
+                if (projetosSection.requestFullscreen) {
+                    projetosSection.requestFullscreen().catch(err => {
+                        console.warn(`Erro ao ativar tela cheia: ${err.message}`);
+                    });
+                } else if (projetosSection.webkitRequestFullscreen) { /* Suporte Safari */
+                    projetosSection.webkitRequestFullscreen();
+                }
+            } else {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                } else if (document.webkitExitFullscreen) {
+                    document.webkitExitFullscreen();
+                }
+            }
+        };
+
+        window.closeDesktopApp = () => {
+            // Sai da tela cheia automaticamente ao fechar a área de trabalho
+            if (document.fullscreenElement) {
+                if (document.exitFullscreen) document.exitFullscreen();
+                else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+            }
+
+            const homeScreenEl = document.getElementById('projetos-home-screen');
+            const desktopScreenEl = document.getElementById('projetos-desktop-screen');
+            const lockBtn = document.getElementById('projetos-home-btn');
+            const projetosSection = document.getElementById('projetos');
+            const projetosWrapper = document.getElementById('projetos-wrapper');
+            const mainNav = document.getElementById('main-nav');
+            
+            // Destrava o scroll da página
+            document.body.style.overflow = '';
+            
+            // Restaura o visual padrão da seção Projetos e exibe a Navbar
+            if (mainNav) mainNav.classList.remove('opacity-0', 'pointer-events-none');
+            projetosSection.classList.add('py-24');
+            projetosSection.classList.remove('py-4', 'h-screen');
+            if (projetosWrapper) {
+                projetosWrapper.classList.add('pt-16');
+                projetosWrapper.classList.remove('pt-2');
+            }
+            
+            // Oculta a Área de Trabalho (efeito de zoom in reverso)
+            desktopScreenEl.classList.remove('opacity-100', 'scale-100');
+            desktopScreenEl.classList.add('opacity-0', 'scale-95');
+            
+            setTimeout(() => {
+                desktopScreenEl.classList.add('hidden');
+                
+                // Retorna aos Widgets
+                homeScreenEl.classList.remove('hidden');
+                if (lockBtn) lockBtn.classList.remove('hidden');
+                
+                setTimeout(() => {
+                    homeScreenEl.classList.remove('opacity-0', 'translate-y-8');
+                    homeScreenEl.classList.add('opacity-100', 'translate-y-0');
+                    if (lockBtn) {
+                        lockBtn.classList.remove('opacity-0');
+                        lockBtn.classList.add('opacity-100');
+                    }
+                }, 50);
+            }, 300);
+        };
+
+        window.abrirJanela = (projectName) => {
+            if (projectName === 'Vyronx Core') {
+                const win = document.getElementById('window-vyronx-core');
+                if (win) {
+                    win.classList.remove('hidden');
+                    // Pequeno atraso para a animação do Tailwind rodar após o display:block
+                    setTimeout(() => {
+                        win.classList.remove('opacity-0', 'scale-95', 'translate-y-20');
+                        win.classList.add('opacity-100', 'scale-100');
+                    }, 10);
+                }
+            } else {
+                alert(`O app do projeto "${projectName}" será implementado em breve!`);
+            }
+        };
+
+        window.closeWindow = (id) => {
+            const win = document.getElementById(id);
+            if(win) {
+                win.classList.remove('opacity-100', 'scale-100');
+                win.classList.add('opacity-0', 'scale-95');
+                setTimeout(() => { 
+                    win.classList.add('hidden'); 
+                    // Reseta estado caso estivesse maximizada
+                    win.classList.remove('w-full', 'h-[calc(100%-4rem)]', 'top-10', 'left-0', 'rounded-none'); 
+                    win.classList.add('top-12', 'left-1/2', '-translate-x-1/2', 'w-[95%]', 'md:w-[90%]', 'max-w-4xl', 'rounded-xl'); 
+                }, 300);
+            }
+        };
+
+        window.minimizeWindow = (id) => {
+            const win = document.getElementById(id);
+            if(win) {
+                win.classList.remove('opacity-100', 'scale-100');
+                win.classList.add('opacity-0', 'scale-95', 'translate-y-20');
+                setTimeout(() => { 
+                    win.classList.add('hidden'); 
+                    win.classList.remove('translate-y-20'); 
+                }, 300);
+            }
+        };
+
+        window.maximizeWindow = (id) => {
+            const win = document.getElementById(id);
+            if(win) {
+                const isMaximized = win.classList.contains('w-full');
+                if (isMaximized) {
+                    // Restaurar
+                    win.classList.remove('w-full', 'h-[calc(100%-4rem)]', 'top-10', 'left-0', 'rounded-none');
+                    win.classList.add('top-12', 'left-1/2', '-translate-x-1/2', 'w-[95%]', 'md:w-[90%]', 'max-w-4xl', 'rounded-xl');
+                } else {
+                    // Maximizar (ocupa o desktop, preservando barra de status e dock visualmente)
+                    win.classList.remove('top-12', 'left-1/2', '-translate-x-1/2', 'w-[95%]', 'md:w-[90%]', 'max-w-4xl', 'rounded-xl');
+                    win.classList.add('top-10', 'left-0', 'w-full', 'h-[calc(100%-4rem)]', 'rounded-none'); 
+                }
+            }
+        };
 
         // ==========================================
         // FASE 4: INTEGRAÇÃO COM SANITY CMS (Fetch)
@@ -941,7 +1531,13 @@
         };
 
         window.minimizeAllSections = () => {
-            ['artigos', 'galeria', 'reflexoes'].forEach(id => {
+            // Garante que o modo desktop seja resetado se a pessoa navegar por fora
+            const desktopScreenEl = document.getElementById('projetos-desktop-screen');
+            if (desktopScreenEl && !desktopScreenEl.classList.contains('hidden')) {
+                closeDesktopApp();
+            }
+            
+            ['projetos', 'artigos', 'galeria', 'reflexoes'].forEach(id => {
                 const expandedDiv = document.getElementById(id + '-expanded');
                 const btnContainer = document.getElementById(id + '-btn-container');
                 const homeBtn = document.getElementById(id + '-home-btn');
@@ -959,18 +1555,26 @@
 
         window.goHome = () => {
             minimizeAllSections();
+            document.body.style.overflow = ''; // Garante destravamento
             isNavigating = true;
             window.scrollTo({ top: 0, behavior: 'smooth' });
             setTimeout(() => { isNavigating = false; lastScrollY = window.scrollY; }, 1000);
         };
 
         window.handleNavClick = (sectionId) => {
+            document.body.style.overflow = ''; // Garante destravamento ao navegar
             // Se o usuário clicar em "Artigos" e já estiver lá e expandido, funciona como Toggle (volta pra Home)
             if (activeSection === sectionId) {
                 goHome();
             } else {
                 minimizeAllSections();
-                expandSection(sectionId);
+                
+                if (sectionId === 'projetos') {
+                    unlockScreen();
+                } else {
+                    expandSection(sectionId);
+                }
+                
                 isNavigating = true;
                 const el = document.getElementById(sectionId);
                 if (el) {
