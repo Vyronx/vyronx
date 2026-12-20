@@ -2326,9 +2326,19 @@ if (hm && label === 'Termina às') { S.endMin = +hm[1] * 60 + +hm[2] + (/seguint
     if (list.length) scheduleSync(list);
   });
 
-  /* ================= player real ================= */
+    /* ================= player real + dispositivos ================= */
   let player = null, deviceId = null;
+  let target = null;                       // aparelho escolhido (null = este site)
   let st = { paused: true, pos: 0, at: 0, uri: null };
+  let lockUntil = 0, pollT = null, devList = [];
+
+  const SELF_NAME = 'Happy New Year';
+  const isSelf = d => !!d && (d.id === deviceId || d.name === SELF_NAME);
+  const isWeb = () => !target;
+  const outId = () => target ? target.id : deviceId;
+  const curPos = () => st.paused ? st.pos : st.pos + (performance.now() - st.at);
+  const fire = (n, d) => document.dispatchEvent(new CustomEvent(n, { detail: d }));
+  const escH = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
   function loadSDK() {
     return new Promise(res => {
@@ -2339,10 +2349,21 @@ if (hm && label === 'Termina às') { S.endMin = +hm[1] * 60 + +hm[2] + (/seguint
     });
   }
 
+  /* estado novo vindo do Spotify (SDK ou consulta) */
+  function applyState(n) {
+    const prev = st.uri;
+    st = { paused: n.paused, pos: n.pos || 0, at: performance.now(), uri: n.uri || prev };
+    fire('hny:state', { paused: n.paused });
+    const S = window.HNY && HNY.state;
+    if (!n.paused && n.uri && (n.uri !== prev || (S && !S.playing))) {
+      fire('hny:playing', { index: ADAPTER.getTracks().findIndex(t => t.uri === n.uri), uri: n.uri });
+    }
+  }
+
   async function initPlayer() {
     await loadSDK();
     player = new Spotify.Player({
-      name: 'Happy New Year',
+      name: SELF_NAME,
       getOAuthToken: async cb => cb(await getToken()),
       volume: 0.8
     });
@@ -2350,16 +2371,11 @@ if (hm && label === 'Termina às') { S.endMin = +hm[1] * 60 + +hm[2] + (/seguint
     player.addListener('initialization_error', e => toast(e.message));
     player.addListener('authentication_error', e => toast(e.message));
     player.addListener('account_error', () => toast('O player exige conta Premium'));
-    player.addListener('player_state_changed', s => {
-      if (!s) return;
-      const prevUri = st.uri;
-      document.dispatchEvent(new CustomEvent('hny:state', { detail: { paused: s.paused } }));
-      if (st.uri !== prevUri) {
-        const order = ADAPTER.getTracks();
-        const i = order.findIndex(t => t.uri === st.uri);
-        document.dispatchEvent(new CustomEvent('hny:playing', { detail: { index: i, uri: st.uri } }));
-      }
-    });
+        player.addListener('player_state_changed', s => {
+  if (!s || !isWeb()) return;
+  const cur = s.track_window && s.track_window.current_track;
+  applyState({ paused: s.paused, pos: s.position, uri: cur ? cur.uri : null });
+});
     await player.connect();
   }
 
@@ -2369,26 +2385,155 @@ if (hm && label === 'Termina às') { S.endMin = +hm[1] * 60 + +hm[2] + (/seguint
     return order.findIndex(x => x === t || (t && (x.uri === t.uri || x.id === t.id)));
   };
 
+  /* ---------- acompanhar aparelho externo (Alexa etc.) ---------- */
+  function startPoll() {
+    clearTimeout(pollT);
+    if (isWeb()) return;
+    const tick = async () => {
+      if (isWeb()) return;
+      let delay = 2500;
+      try {
+        if (!document.hidden && performance.now() >= lockUntil) {
+          const s = await api('/me/player');
+          if (performance.now() >= lockUntil && !isWeb()) {
+            if (s && s.device && s.device.id !== target.id && s.is_playing && !isSelf(s.device)) {
+              setTarget(s.device, true); return;   // você mudou de aparelho pelo app
+            }
+            if (s && s.device && s.device.id === target.id && s.item) {
+              applyState({ paused: !s.is_playing, pos: s.progress_ms, uri: s.item.uri });
+            } else if (!st.paused) {
+              applyState({ paused: true, pos: curPos(), uri: st.uri });
+            }
+          }
+        }
+      } catch (e) { if (e.status === 429) delay = 8000; }
+      if (!isWeb()) {
+        const S = window.HNY && HNY.state, t = S && S.tracks[S.cur];
+        if (t && !st.paused && t.dur - curPos() < 4000) delay = Math.min(delay, 700);
+        pollT = setTimeout(tick, delay);
+      }
+    };
+    pollT = setTimeout(tick, 300);
+  }
+
+  function paintDevBtn() {
+    const b = $('hny-dev-btn'); if (!b) return;
+    b.textContent = target ? '🔊 ' + target.name.slice(0, 16) : 'Dispositivos';
+  }
+
+  function setTarget(d, silent) {
+    target = d && !isSelf(d) ? { id: d.id, name: d.name } : null;
+    store.set('hny_dev', target ? JSON.stringify(target) : '');
+    paintDevBtn(); startPoll();
+    if (!silent) toast('Saída: ' + (target ? target.name : 'este site'));
+  }
+
+  async function chooseDevice(d) {
+    if (isSelf(d) && !deviceId) return toast('Player do site ainda conectando…');
+    const prev = target, S = window.HNY && HNY.state, playing = !!(S && S.playing);
+    const id = isSelf(d) ? deviceId : d.id;
+    lockUntil = performance.now() + 6000;
+    setTarget(d, true);
+    if (playing) {      // leva a música que está tocando, na mesma posição
+      try { await api('/me/player', { method: 'PUT', body: { device_ids: [id], play: true } }); }
+      catch (e) { setTarget(prev, true); return toast('Não foi possível trocar: ' + e.message); }
+    }
+    toast('Saída: ' + (target ? target.name : 'este site'));
+  }
+
+  /* ---------- driver usado pela linha do tempo ---------- */
   window.HNY = window.HNY || {};
   window.HNY.driver = {
     async play(track, offsetMs = 0) {
-      if (!deviceId) { toast('Player ainda conectando…'); return; }
+      const id = outId();
+      if (!id) { toast('Player ainda conectando…'); return; }
       const order = ADAPTER.getTracks();
       const i = Math.max(0, indexOf(track));
       const uris = order.slice(i, i + 100).map(t => t.uri);
-      await api('/me/player/play?device_id=' + deviceId, {
-        method: 'PUT', body: { uris, position_ms: Math.round(offsetMs) }
-      });
+      lockUntil = performance.now() + 3000;
       st = { paused: false, pos: offsetMs, at: performance.now(), uri: uris[0] };
+      try {
+        await api('/me/player/play?device_id=' + id, {
+          method: 'PUT', body: { uris, position_ms: Math.round(offsetMs) }
+        });
+      } catch (e) {
+        st.paused = true; fire('hny:state', { paused: true });
+        toast(e.status === 404 ? 'Aparelho indisponível. Escolha outro em Dispositivos' : e.message);
+      }
     },
-    pause() { return player && player.pause(); },
-    resume() { return player && player.resume(); },
-    position() { // ms dentro da faixa atual, síncrono
-      return st.paused ? st.pos : st.pos + (performance.now() - st.at);
+    async pause() {
+      lockUntil = performance.now() + 2500;
+      st = { ...st, pos: curPos(), at: performance.now(), paused: true };
+      if (isWeb()) return player && player.pause();
+      try { await api('/me/player/pause?device_id=' + target.id, { method: 'PUT' }); }
+      catch (e) { if (e.status !== 403) toast(e.message); }
     },
+    async resume() {
+      lockUntil = performance.now() + 2500;
+      st = { ...st, at: performance.now(), paused: false };
+      if (isWeb()) return player && player.resume();
+      try { await api('/me/player/play?device_id=' + target.id, { method: 'PUT' }); }
+      catch (e) {
+        const S = window.HNY.state;
+        if (S && S.tracks[S.cur]) return this.play(S.tracks[S.cur], curPos());
+        toast(e.message);
+      }
+    },
+    position() { return curPos(); },
     isPaused() { return st.paused; },
-    ready() { return !!deviceId; }
+    ready() { return !!outId(); }
   };
+
+  /* ---------- botão e lista de dispositivos ---------- */
+  async function refreshDevices() {
+    const p = $('hny-dev-panel'); if (!p) return;
+    p.innerHTML = '<div class="ht-msg">Procurando aparelhos…</div>';
+    try {
+      const j = await api('/me/player/devices');
+      devList = (j && j.devices) || [];
+      p.innerHTML = devList.map((d, i) => {
+        const me = isSelf(d), on = target ? d.id === target.id : me;
+        return `<div class="ht-row ht-dev${d.is_restricted ? ' off' : ''}" data-i="${i}"><div><b>${escH(me ? 'Este site' : d.name)}</b><small>${escH(d.type)}${d.is_active ? ' · ativo' : ''}${d.is_restricted ? ' · não controlável' : ''}</small></div><span>${on ? '✓' : ''}</span></div>`;
+      }).join('') || '<div class="ht-msg">Nenhum aparelho encontrado. Diga "Alexa, toque Spotify" (ou abra o app do Spotify) e atualize.</div>';
+      p.innerHTML += '<button type="button" id="hny-dev-ref" style="width:100%;margin-top:6px">Atualizar lista</button>';
+    } catch (e) { p.innerHTML = '<div class="ht-msg">' + escH(e.message) + '</div>'; }
+  }
+
+  function buildDevices() {
+    const box = $('hny-tools');
+    if (!box || box.dataset.dev) return;
+box.dataset.dev = '1';
+    const css = document.createElement('style');
+    css.textContent = '.ht-dev{cursor:pointer}.ht-dev.off{opacity:.45;cursor:default}.ht-dev span{flex:none!important;font-size:16px;color:#16a34a}';
+    document.head.appendChild(css);
+
+    const b = $('hny-dev-btn'), p = $('hny-dev-panel');
+
+    b.onclick = () => {
+      p.hidden = !p.hidden;
+      if (!p.hidden) { const s = $('hny-panel'); if (s) s.hidden = true; refreshDevices(); }
+    };
+    p.onclick = async e => {
+      if (e.target.id === 'hny-dev-ref') return refreshDevices();
+      const r = e.target.closest('.ht-dev'); if (!r || r.classList.contains('off')) return;
+      p.hidden = true;
+      await chooseDevice(devList[+r.dataset.i]);
+    };
+    paintDevBtn();
+  }
+
+  /* ao abrir: volta para o último aparelho usado (ou o que já está ativo) */
+  async function initDevices() {
+    try {
+      const j = await api('/me/player/devices');
+      const list = ((j && j.devices) || []).filter(d => !d.is_restricted && !isSelf(d));
+      let saved = null;
+      try { saved = JSON.parse(store.get('hny_dev') || 'null'); } catch (e) {}
+      const d = (saved && list.find(x => x.id === saved.id)) || list.find(x => x.is_active);
+      if (d) setTarget(d, true);
+    } catch (e) {}
+  }
+
 
   /* ================= busca, adicionar, remover, tela cheia ================= */
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -2452,10 +2597,11 @@ if (hm && label === 'Termina às') { S.endMin = +hm[1] * 60 + +hm[2] + (/seguint
 
     const css = document.createElement('style');
     css.textContent = `
-#hny-tools{position:absolute;top:104px;left:16px;z-index:50;font:600 13px system-ui;color:#14161a}
-#hny-tools .ht-bar{display:flex;gap:8px}
+#hny-tools{position:relative;z-index:50;height:0;padding:0;font:600 13px system-ui;color:#14161a}
+.ht-bar{display:flex;gap:8px;align-items:center}
+.ht-bar button{height:42px;padding:0 14px;border:1px solid #e8eaee;border-radius:12px;background:#fff;color:#14161a;font:600 13px system-ui;cursor:pointer}
 #hny-tools button{border:0;border-radius:12px;padding:8px 14px;background:#14161a;color:#fff;font:600 13px system-ui;cursor:pointer}
-#hny-tools .ht-panel{margin-top:8px;width:min(380px,calc(100vw - 32px));background:#fff;color:#14161a;border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.25);padding:10px}
+#hny-tools .ht-panel{position:absolute;top:100%;right:28px;margin-top:0;width:min(380px,calc(100vw - 56px));background:#fff;color:#14161a;border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.25);padding:10px}
 #hny-tools .ht-panel[hidden]{display:none}
 #hny-q{width:100%;box-sizing:border-box;border:1px solid #d5d8de;border-radius:10px;padding:9px 12px;font:500 14px system-ui;color:#14161a;background:#fff}
 #hny-res{max-height:50vh;overflow:auto;margin-top:8px}
@@ -2468,6 +2614,9 @@ if (hm && label === 'Termina às') { S.endMin = +hm[1] * 60 + +hm[2] + (/seguint
 #hny-tools .ht-row button{width:32px;height:32px;padding:0;font-size:18px;border-radius:50%;flex:none}
 #hny-tools .ht-row button:disabled{background:#c9ccd3;cursor:default}
 .ht-msg{padding:10px;color:#6b7280;font-weight:500}
+.ht-tabs{display:flex;gap:6px;margin-bottom:8px}
+#hny-tools .ht-tabs button{flex:1;background:#eef0f4;color:#14161a}
+#hny-tools .ht-tabs button.on{background:#14161a;color:#fff}
 .hny-rm{position:absolute;top:4px;right:4px;width:22px;height:22px;padding:0;border:0;border-radius:50%;background:rgba(0,0,0,.7);color:#fff;font:700 15px/1 system-ui;cursor:pointer;opacity:0;transition:opacity .15s;z-index:6;display:grid;place-items:center}
 .hny-blk:hover .hny-rm{opacity:1}
 @media (hover:none){.hny-rm{opacity:.9}}`;
@@ -2475,9 +2624,12 @@ if (hm && label === 'Termina às') { S.endMin = +hm[1] * 60 + +hm[2] + (/seguint
 
     const box = document.createElement('div');
     box.id = 'hny-tools';
-    box.innerHTML = `<div class="ht-bar"><button type="button" id="hny-search-btn">Buscar</button><button type="button" id="hny-fs-btn">Tela cheia</button></div>
-<div class="ht-panel" id="hny-panel" hidden><input id="hny-q" type="search" placeholder="Buscar música ou artista…" autocomplete="off"><div id="hny-res"></div></div>`;
-    host.appendChild(box);
+        box.innerHTML = `<div class="ht-bar"><button type="button" id="hny-search-btn">Buscar</button><button type="button" id="hny-dev-btn">Dispositivos</button><button type="button" id="hny-fs-btn">Tela cheia</button></div>
+<div class="ht-panel" id="hny-panel" hidden><div class="ht-tabs"><button type="button" id="ht-t-cat" class="on">Spotify</button><button type="button" id="ht-t-pl">Na playlist</button></div><input id="hny-q" type="search" placeholder="Buscar música ou artista…" autocomplete="off"><div id="hny-res"></div></div>
+<div class="ht-panel" id="hny-dev-panel" hidden><div id="hny-devs"></div></div>`;
+    const hdr = host.querySelector('.hny-top'), act = host.querySelector('.hny-actions');
+if (hdr) hdr.after(box); else host.appendChild(box);
+if (act) act.prepend(box.querySelector('.ht-bar'));
 
     /* busca */
     const q = $('hny-q'), res = $('hny-res');
@@ -2490,6 +2642,7 @@ if (hm && label === 'Termina às') { S.endMin = +hm[1] * 60 + +hm[2] + (/seguint
     q.addEventListener('input', () => {
       clearTimeout(timer);
       const v = q.value.trim();
+      if (mode === 'pl') { showLocal(v); return; }
       if (v.length < 2) { res.innerHTML = ''; return; }
       timer = setTimeout(async () => {
         const my = ++seq; msg('Buscando…');
@@ -2512,6 +2665,47 @@ if (hm && label === 'Termina às') { S.endMin = +hm[1] * 60 + +hm[2] + (/seguint
       }, 350);
     });
 
+/* abas + busca na playlist */
+    let mode = 'cat';
+    const tCat = $('ht-t-cat'), tPl = $('ht-t-pl');
+    const setMode = m => {
+      mode = m;
+      tCat.classList.toggle('on', m === 'cat'); tPl.classList.toggle('on', m === 'pl');
+      q.placeholder = m === 'pl' ? 'Buscar na playlist…' : 'Buscar música ou artista…';
+      res.innerHTML = ''; q.value = ''; q.focus();
+      if (m === 'pl') showLocal('');
+    };
+    tCat.onclick = () => setMode('cat');
+    tPl.onclick = () => setMode('pl');
+    $('hny-search-btn').addEventListener('click', () => { $('hny-dev-panel').hidden = true; });
+
+    function showLocal(v) {
+      const order = ADAPTER.getTracks();
+      const S = (window.HNY && HNY.state) || { startMin: 0 };
+      const n = v.toLowerCase();
+      let acc = 0; const out = [];
+      order.forEach((t, i) => {
+        const at = acc; acc += (t.dur || 0) / 60000;
+        if (!n || (t.name + ' ' + (t.artists || '')).toLowerCase().includes(n)) out.push({ t, i, at });
+      });
+      if (!out.length) return msg('Nada encontrado na playlist');
+      res.innerHTML = out.slice(0, 200).map(o => {
+        const m = Math.floor(S.startMin + o.at) % 1440;
+        const hh = String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+        return `<div class="ht-row" data-go="${o.i}" style="cursor:pointer">${o.t.img ? `<img src="${o.t.img}" alt="">` : '<i></i>'}<div><b>${esc(o.t.name)}</b><small>${esc(o.t.artists || '')} · ${hh}</small></div></div>`;
+      }).join('');
+    }
+    res.addEventListener('click', e => {
+      const r = e.target.closest('[data-go]'); if (r) locate(+r.dataset.go);
+    });
+    function locate(i) {
+      const b = document.querySelector('#hny-inner .hny-blk[data-i="' + i + '"]'); if (!b) return;
+      if (window.HNY && HNY.state) HNY.state.freeUntil = Date.now() + 8000;
+      b.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+      b.style.outline = '3px solid #4f46e5'; b.style.outlineOffset = '2px';
+      setTimeout(() => { b.style.outline = ''; b.style.outlineOffset = ''; }, 2200);
+    }
+
     /* tela cheia */
     const fsBtn = $('hny-fs-btn');
     const canFs = host.requestFullscreen || host.webkitRequestFullscreen;
@@ -2533,10 +2727,10 @@ if (hm && label === 'Termina às') { S.endMin = +hm[1] * 60 + +hm[2] + (/seguint
       if (fsEl() === host) {
         saved = { p: host.style.paddingTop, b: host.style.background, o: host.style.overflow };
         host.style.paddingTop = '0px'; host.style.background = fsBg; host.style.overflow = 'auto';
-        box.style.top = '16px'; fsBtn.textContent = 'Sair da tela cheia';
+        fsBtn.textContent = 'Sair da tela cheia';
       } else {
         host.style.paddingTop = saved.p || ''; host.style.background = saved.b || ''; host.style.overflow = saved.o || '';
-        box.style.top = ''; fsBtn.textContent = 'Tela cheia';
+        fsBtn.textContent = 'Tela cheia';
       }
       window.dispatchEvent(new Event('resize'));
     };
@@ -2564,7 +2758,8 @@ if (hm && label === 'Termina às') { S.endMin = +hm[1] * 60 + +hm[2] + (/seguint
 
   async function boot() {
     ensureButton();
-    buildTools();
+        buildTools();
+    buildDevices();
     const code = new URLSearchParams(location.search).get('code');
     try {
       if (code) {
@@ -2576,7 +2771,8 @@ if (hm && label === 'Termina às') { S.endMin = +hm[1] * 60 + +hm[2] + (/seguint
       } else return;
       connected();
       await loadPlaylist();
-      await initPlayer();
+            await initPlayer();
+      await initDevices();
     } catch (e) {
       toast(e.message);
       if (e.message.includes('Conecte')) store.del('hny_refresh');
