@@ -51,6 +51,130 @@
         .bg-green-linktree { background-color: #E3E8D5; }
         .text-dark-linktree { color: #111827; }
         .bg-purple-linktree { background-color: #ECAAE6; }
+        .hny,.hny *{box-sizing:border-box}
+.hny button{font:inherit;cursor:pointer;color:inherit}
+.hny{--soft:#f5f6f8;--line:#e8eaee;--tx:#14161a;--mu:#7b828e;--ac:#4f46e5;--acs:#eef0ff;--red:#ef2d3c;--pxm:64;
+  position:relative;height:100vh;height:100svh;min-height:680px;padding-top:96px;display:flex;flex-direction:column;background:#fff;color:var(--tx);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;overflow:hidden}
+.hny>*{animation:hny-in .55s cubic-bezier(.2,.9,.3,1) backwards}
+.hny>:nth-child(2){animation-delay:.07s}.hny>:nth-child(3){animation-delay:.14s}
+.hny>:nth-child(4){animation-delay:.21s}.hny>:nth-child(5){animation-delay:.28s}
+@keyframes hny-in{from{opacity:0;transform:translateY(14px)}}
+
+/* topo */
+.hny-top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:24px 28px 8px}
+.hny-eyebrow{font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--ac)}
+.hny-top h1{margin:4px 0 0;font-size:32px;letter-spacing:-.02em;line-height:1.1}
+.hny-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+
+/* botões */
+.hny-btn{height:42px;padding:0 16px;border:1px solid var(--line);background:#fff;border-radius:12px;font-size:14px;font-weight:600;
+  display:inline-flex;align-items:center;gap:8px;transition:transform .18s,box-shadow .18s,background .18s,border-color .18s}
+.hny-btn:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(20,22,26,.10);border-color:#d3d6dd}
+.hny-btn:active{transform:scale(.95);box-shadow:none}
+.hny-dark{background:var(--tx);color:#fff;border-color:var(--tx)}
+.hny-dark:hover{background:#2b2f38}
+.hny-icon{width:42px;padding:0;justify-content:center;font-size:20px}
+.hny-icon:hover{transform:rotate(90deg)}
+.hny-caret{width:10px;height:10px;transition:transform .25s}
+.hny-menu.open .hny-caret{transform:rotate(180deg)}
+
+/* menus que nascem do botão */
+.hny-menu{position:relative}
+.hny-pop{position:absolute;z-index:30;top:calc(100% + 8px);left:0;min-width:100%;width:max-content;background:#fff;border:1px solid var(--line);
+  border-radius:16px;padding:6px;box-shadow:0 20px 44px rgba(20,22,26,.16);transform-origin:top left;
+  max-height:min(320px,50vh);overflow-y:auto;overscroll-behavior:contain;
+  opacity:0;visibility:hidden;transform:translateY(-8px) scale(.92);
+  transition:opacity .2s,transform .28s cubic-bezier(.2,.9,.3,1.25),visibility .2s}
+.hny-menu.open .hny-pop{opacity:1;visibility:visible;transform:none}
+.hny-menu.right .hny-pop{left:auto;right:0;transform-origin:top right}
+.hny-opt{display:flex;width:100%;align-items:center;justify-content:space-between;gap:16px;border:0;background:none;text-align:left;
+  padding:10px 12px;border-radius:10px;font-size:14px;transition:background .15s,padding-left .15s}
+.hny-opt:hover{background:var(--soft);padding-left:16px}
+.hny-opt.on{background:var(--acs);color:var(--ac);font-weight:700}
+
+/* caixinhas */
+.hny-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;padding:12px 28px}
+.hny-card{width:100%;text-align:left;border:1px solid var(--line);background:#fff;border-radius:18px;padding:12px 16px;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  transition:transform .2s,box-shadow .2s,border-color .2s}
+.hny-card:hover{transform:translateY(-3px);box-shadow:0 12px 26px rgba(79,70,229,.12);border-color:var(--ac)}
+.hny-card:active{transform:scale(.97)}
+.hny-card small{display:block;font-size:11px;font-weight:700;color:var(--mu);text-transform:uppercase;letter-spacing:.06em}
+.hny-card b{font-size:17px}
+.hny-cards .hny-menu{min-width:0}
+
+/* visor da linha do tempo */
+.hny-viewer{flex:none;position:relative;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:linear-gradient(#fff,#fafbfc)}
+.hny-scroll{overflow-x:auto;overflow-y:hidden;scrollbar-width:thin}
+.hny-stage{position:relative;height:200px;width:calc(var(--len)*var(--pxm)*1px + 120px);transition:width .35s}
+.hny-dash{position:absolute;left:0;right:0;top:139px;height:6px;
+  background:repeating-linear-gradient(90deg,#d9dbe0 0 22px,transparent 22px 36px);border-radius:3px}
+.hny-inner{position:absolute;left:60px;top:0;bottom:0;width:calc(var(--len)*var(--pxm)*1px);transition:width .35s}
+.hny-mark{position:absolute;top:6px;left:calc(var(--m)*var(--pxm)*1px);transform:translateX(-50%);text-align:center;transition:left .35s}
+.hny-mark b{display:block;font-size:28px;font-weight:900;color:#d4d7de;letter-spacing:-.01em}
+.hny-mark i{display:block;width:4px;height:36px;margin:6px auto 0;background:#d4d7de;border-radius:3px}
+
+.hny-blk,.hny-slot{position:absolute;top:100px;height:84px;left:calc(var(--s)*var(--pxm)*1px);width:calc(var(--d)*var(--pxm)*1px - 6px);
+  transition:left .35s,width .35s,transform .2s,box-shadow .2s,filter .2s}
+.hny-slot{border-radius:22px;border:0;background:linear-gradient(90deg,#4f56e0,#a9aeee);display:flex;align-items:center;justify-content:center;
+  color:#fff;font-size:28px;font-weight:300}
+.hny-slot span{opacity:0;transform:scale(.4);transition:.25s}
+.hny-slot:hover{transform:translateY(-4px);filter:saturate(1.2);box-shadow:0 14px 28px rgba(79,86,224,.3)}
+.hny-slot:hover span{opacity:1;transform:none}
+.hny-blk{display:flex;align-items:center;gap:10px;padding:0 10px;overflow:hidden;border-radius:14px;cursor:grab;
+ background:var(--c);border:0}
+.hny-blk:hover{transform:translateY(-4px);box-shadow:0 14px 28px rgba(20,22,26,.28)}
+.hny-blk:active{cursor:grabbing}
+.hny-blk{user-select:none;-webkit-user-select:none;touch-action:pan-y;container-type:inline-size}
+@container (max-width:150px){.hny-meta{display:none}}
+@container (max-width:80px){.hny-cover{display:none}}
+.hny-cover{flex:none;width:62px;height:62px;border-radius:8px;background:var(--c) center/cover;box-shadow:inset 0 0 0 2px rgba(255,255,255,.35)}
+.hny-meta{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.hny-meta b{font-size:12px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hny-code{height:36px;border-radius:6px;background:transparent;display:flex;align-items:center;justify-content:space-between;padding:0 8px;gap:2px}
+.hny-code i{display:block;width:3px;border-radius:2px;background:#fff;transition:height .25s}
+.hny-blk:hover .hny-code i{height:100%!important}
+.hny-prog{position:absolute;left:0;bottom:0;height:4px;width:0;background:#fff}
+.hny-blk.on .hny-prog{width:calc((var(--now) - var(--s))/var(--d)*100%)}
+
+.hny-head{position:absolute;z-index:5;left:calc(var(--now)*var(--pxm)*1px);top:92px;height:100px;width:3px;margin-left:-1.5px;background:var(--red);border-radius:2px;pointer-events:none;transition:left .35s}
+.hny-head::before{content:"";position:absolute;top:-6px;left:-5px;width:13px;height:13px;border-radius:50%;background:var(--red);border:0;
+  animation:hny-pulse 1.6s infinite}
+@keyframes hny-pulse{0%{box-shadow:0 0 0 0 rgba(239,45,60,.5)}100%{box-shadow:0 0 0 12px rgba(239,45,60,0)}}
+
+/* lista */
+.hny-list{flex:1;min-height:0;overflow:auto;padding:12px 28px}
+.hny-row{display:flex;align-items:center;gap:14px;padding:8px 10px;border-radius:14px;transition:background .15s,transform .15s}
+.hny-row:hover{background:var(--soft);transform:translateX(4px)}
+.hny-row .hny-cover{width:44px;height:44px}
+.hny-row .info{flex:1;min-width:0}
+.hny-row .nm{font-size:14px;font-weight:600}
+.hny-row .ar{font-size:12px;color:var(--mu)}
+.hny-row .tm{font-size:13px;font-variant-numeric:tabular-nums;color:var(--mu);text-align:right}
+.hny-row .grip{color:#c3c7cf;letter-spacing:2px;cursor:grab}
+.hny-row.on{background:var(--acs)}
+.hny-row .grip{touch-action:none;user-select:none;padding:8px 4px}
+.hny-mark small{position:absolute;left:50%;top:-4px;transform:translateX(-50%);white-space:nowrap;font-size:11px;font-weight:700;line-height:1;color:#b6bac4}
+
+/* player */
+.hny-player{flex:none;display:flex;align-items:center;gap:16px;padding:12px 28px;border-top:1px solid var(--line);background:#fff}
+.hny-player .hny-cover{width:48px;height:48px}
+.hny-now{min-width:0;width:200px}
+.hny-now b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hny-now span{font-size:12px;color:var(--mu)}
+.hny-ctl{display:flex;gap:8px}
+.hny-ctl .hny-btn{width:42px;padding:0;justify-content:center}
+.hny-bar{flex:1;height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.hny-bar i{display:block;height:100%;width:40%;background:var(--red);border-radius:3px;transition:width .3s linear}
+.hny-time{font-size:12px;color:var(--mu);font-variant-numeric:tabular-nums}
+
+/* aviso */
+.hny-toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,20px) scale(.9);background:var(--tx);color:#fff;padding:12px 18px;border-radius:14px;font-size:14px;
+  opacity:0;pointer-events:none;transition:.3s cubic-bezier(.2,.9,.3,1.25);z-index:50}
+.hny-toast.show{opacity:1;transform:translate(-50%,0)}
+
+@media(max-width:640px){.hny-top h1{font-size:25px}.hny-now{width:110px}.hny-time{display:none}}
     </style>
 </head>
 <body>
@@ -74,6 +198,8 @@
                     <a href="#artigos" id="artigos-link" onclick="handleNavClick('artigos')" class="nav-item relative z-10 px-5 py-2.5 text-base text-gray-600 font-semibold hover:text-black transition-colors rounded-full">Textos</a>
                     <a href="#galeria" id="galeria-link" onclick="handleNavClick('galeria')" class="nav-item relative z-10 px-5 py-2.5 text-base text-gray-600 font-semibold hover:text-black transition-colors rounded-full hidden md:block">Galeria</a>
                     <a href="#reflexoes" id="reflexoes-link" onclick="handleNavClick('reflexoes')" class="nav-item relative z-10 px-5 py-2.5 text-base text-gray-600 font-semibold hover:text-black transition-colors rounded-full hidden md:block">Reflexões</a>
+                    <a href="#happy-new-year" onclick="handleNavClick('happy-new-year')" class="nav-item relative z-10 px-5 py-2.5 text-gray-600 font-semibold hover:text-black transition-colors rounded-full hidden lg:block">Play pro final do ano</a>
+
                     <a href="#projetos" id="projetos-link" onclick="handleNavClick('projetos')" class="nav-item relative z-10 px-5 py-2.5 text-gray-600 font-semibold hover:text-black transition-colors rounded-full hidden lg:block">Projetos</a>
                 </nav>
 
@@ -230,6 +356,106 @@
             </div>
         </div>
     </section>
+<div class="hny-toast" id="hny-toast"></div>
+    <!-- SEÇÃO HAPPY NEW YEAR -->
+<section id="happy-new-year">
+  <div class="hny" id="hny">
+
+  <header class="hny-top">
+    <div>
+      <h1>Happy New Year</h1>
+    </div>
+    <div class="hny-actions">
+      <div class="hny-menu" id="hny-m-pl">
+        <button class="hny-btn" data-pop><span data-val>Happy New Year</span>
+          <svg class="hny-caret" viewBox="0 0 12 12"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+        <div class="hny-pop">
+          <button class="hny-opt on">Happy New Year</button>
+        </div>
+      </div>
+      <div class="hny-menu" id="hny-m-zoom">
+        <button class="hny-btn" data-pop>Zoom: <span data-val>Normal</span>
+          <svg class="hny-caret" viewBox="0 0 12 12"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+        <div class="hny-pop">
+          <button class="hny-opt" data-pxm="16">Hora inteira</button>
+          <button class="hny-opt" data-pxm="32">30 minutos</button>
+          <button class="hny-opt on" data-pxm="64">Normal</button>
+          <button class="hny-opt" data-pxm="110">Detalhado</button>
+        </div>
+      </div>
+      <button class="hny-btn hny-dark" id="hny-conn">Conectar ao Spotify</button>
+    </div>
+  </header>
+
+  <section class="hny-cards">
+    <div class="hny-menu">
+      <button class="hny-card" data-pop><span><small>Dia da festa</small><b data-val>31 de dezembro</b></span>
+        <svg class="hny-caret" viewBox="0 0 12 12"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+      <div class="hny-pop">
+        <button class="hny-opt on">31 de dezembro</button>
+        <button class="hny-opt">30 de dezembro</button>
+        <button class="hny-opt">1 de janeiro</button>
+      </div>
+    </div>
+    <div class="hny-menu">
+      <button class="hny-card" data-pop><span><small>Começa às</small><b data-val>12:00</b></span>
+        <svg class="hny-caret" viewBox="0 0 12 12"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+      <div class="hny-pop">
+        <button class="hny-opt on">12:00</button><button class="hny-opt">18:00</button><button class="hny-opt">20:00</button>
+      </div>
+    </div>
+    <div class="hny-menu">
+      <button class="hny-card" data-pop><span><small>Termina às</small><b data-val>03:00 · dia seguinte</b></span>
+        <svg class="hny-caret" viewBox="0 0 12 12"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+      <div class="hny-pop">
+        <button class="hny-opt on">03:00 · dia seguinte</button><button class="hny-opt">00:00 · dia seguinte</button><button class="hny-opt">06:00 · dia seguinte</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Visor: --s = início (min), --d = duração (min), --m = marca (min) -->
+  <section class="hny-viewer">
+    <div class="hny-scroll" id="hny-scroll">
+      <div class="hny-stage" id="hny-stage" style="--len:22;--now:4.2">
+        <div class="hny-dash"></div>
+        <div class="hny-inner" id="hny-inner">
+          <div class="hny-mark" style="--m:0"><b>12:00</b><i></i></div>
+          <div class="hny-mark" style="--m:5"><b>12:05</b><i></i></div>
+          <div class="hny-mark" style="--m:10"><b>12:10</b><i></i></div>
+          <div class="hny-mark" style="--m:15"><b>12:15</b><i></i></div>
+          <div class="hny-mark" style="--m:20"><b>12:20</b><i></i></div>
+
+          <button class="hny-slot" style="--s:0;--d:3"><span>+</span></button>
+          <article class="hny-blk on" style="--s:3.2;--d:3.5;--c:#e11d48"><div class="hny-cover"></div><div class="hny-meta"><b>Cry For Me</b><div class="hny-code"></div></div><div class="hny-prog"></div></article>
+          <article class="hny-blk" style="--s:6.7;--d:3;--c:#0ea5e9"><div class="hny-cover"></div><div class="hny-meta"><b>Levitating</b><div class="hny-code"></div></div><div class="hny-prog"></div></article>
+          <article class="hny-blk" style="--s:9.7;--d:4;--c:#16a34a"><div class="hny-cover"></div><div class="hny-meta"><b>Celebration</b><div class="hny-code"></div></div><div class="hny-prog"></div></article>
+          <button class="hny-slot" style="--s:13.7;--d:6"><span>+</span></button>
+
+          <div class="hny-head"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="hny-list" id="hny-list">
+    <div class="hny-row"><span class="grip">⋮⋮</span><div class="hny-cover" style="--c:#e11d48"></div><div class="info"><div class="nm">Cry For Me</div><div class="ar">The Weeknd</div></div><div class="tm"><b>12:03</b><br>3:30</div></div>
+    <div class="hny-row"><span class="grip">⋮⋮</span><div class="hny-cover" style="--c:#0ea5e9"></div><div class="info"><div class="nm">Levitating</div><div class="ar">Dua Lipa</div></div><div class="tm"><b>12:06</b><br>3:00</div></div>
+    <div class="hny-row"><span class="grip">⋮⋮</span><div class="hny-cover" style="--c:#16a34a"></div><div class="info"><div class="nm">Celebration</div><div class="ar">Kool &amp; The Gang</div></div><div class="tm"><b>12:09</b><br>4:00</div></div>
+  </section>
+
+  <footer class="hny-player">
+    <div class="hny-cover" style="--c:#e11d48"></div>
+    <div class="hny-now"><b>Cry For Me</b><span>The Weeknd</span></div>
+    <div class="hny-ctl">
+      <button class="hny-btn" aria-label="Anterior">⏮</button>
+      <button class="hny-btn hny-dark" aria-label="Tocar">⏸</button>
+      <button class="hny-btn" aria-label="Próxima">⏭</button>
+    </div>
+    <div class="hny-bar"><i id="hny-pbar"></i></div>
+    <div class="hny-time" id="hny-ptime">0:42 / 3:30</div>
+  </footer>
+</div>
+</section>
 
     <!-- SEÇÃO PROJETOS (Ecossistema Apple) -->
     <section id="projetos" class="min-h-screen flex flex-col justify-center py-24 px-6 md:px-16 relative overflow-hidden bg-gray-900 border-b-2 border-gray-800" style="background-image: url('./wallpaper-projetos.jpg'); background-size: cover; background-position: center; background-attachment: fixed;">
@@ -810,6 +1036,7 @@
         </div>
         <div class="flex-1 overflow-y-auto py-6 px-4 flex flex-col gap-2">
             <h3 class="text-[11px] font-bold text-gray-400 tracking-wider uppercase mb-2 px-4">Seções do Site</h3>
+            <a href="#happy-new-year" onclick="handleMenuClick('happy-new-year')" class="block px-4 py-3.5 text-gray-700 font-semibold hover:bg-gray-50 rounded-2xl transition-colors">Play pro final do ano</a>
             <a href="#projetos" onclick="handleMenuClick('projetos')" class="block px-4 py-3.5 text-gray-700 font-semibold hover:bg-gray-50 rounded-2xl transition-colors">Projetos</a>
             <a href="#artigos" onclick="handleMenuClick('artigos')" class="block px-4 py-3.5 text-gray-700 font-semibold hover:bg-gray-50 rounded-2xl transition-colors">Textos</a>
             <a href="#galeria" onclick="handleMenuClick('galeria')" class="block px-4 py-3.5 text-gray-700 font-semibold hover:bg-gray-50 rounded-2xl transition-colors">Galeria Visual</a>
@@ -1586,5 +1813,642 @@
 
         // (Lógica de scroll-lock removida conforme solicitado)
     </script>
+    <script>
+(() => {
+  const menus = document.querySelectorAll('.hny-cards .hny-menu');
+  const p2 = n => String(n).padStart(2, '0');
+  const fill = (m, items, sel) => {
+    m.querySelector('.hny-pop').innerHTML = items.map((it, k) =>
+      `<button class="hny-opt${k === sel ? ' on' : ''}"${it.day ? ` data-day="${it.day}"` : ''}>${it.t}</button>`).join('');
+    m.querySelector('[data-val]').textContent = items[sel].t;
+  };
+  /* dias: hoje + 60 dias (abre em 31 de dezembro, se estiver no intervalo) */
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const days = []; let sel = 0;
+  for (let k = 0; k <= 60; k++) {
+    const d = new Date(today); d.setDate(d.getDate() + k);
+    const txt = d.toLocaleDateString('pt-BR', { day: 'numeric', month: 'long' });
+    days.push({ day: d.getTime(), t: (k === 0 ? 'Hoje · ' : k === 1 ? 'Amanhã · ' : '') + txt });
+    if (d.getMonth() === 11 && d.getDate() === 31) sel = k;
+  }
+  fill(menus[0], days, sel);
+  window.HNY_DAY = days[sel].day;
+  /* horários de 30 em 30 min */
+  const hrs = []; for (let m = 0; m < 1440; m += 30) hrs.push(p2(Math.floor(m / 60)) + ':' + p2(m % 60));
+  fill(menus[1], hrs.map(t => ({ t })), hrs.indexOf('12:00'));
+  const ends = [...hrs.map(t => ({ t: t + ' · mesmo dia' })), ...hrs.map(t => ({ t: t + ' · dia seguinte' }))];
+  fill(menus[2], ends, ends.findIndex(x => x.t === '03:00 · dia seguinte'));
+})();
+</script>
+<script>
+(() => {
+  const $ = s => document.querySelector(s);
+  const root = $('#hny'), stage = $('#hny-stage'), inner = $('#hny-inner'), scroller = $('#hny-scroll'), listEl = $('#hny-list');
+  const bPrev = $('[aria-label="Anterior"]'), bPlay = $('[aria-label="Tocar"]'), bNext = $('[aria-label="Próxima"]');
+  const nowB = $('.hny-now b'), nowS = $('.hny-now span'), footCover = $('.hny-player .hny-cover');
+  const pbar = $('#hny-pbar'), ptime = $('#hny-ptime'), toastEl = $('#hny-toast');
+  const p2 = n => String(n).padStart(2, '0');
+  const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const mmss = ms => { const s = Math.round(ms / 1000); return Math.floor(s / 60) + ':' + p2(s % 60); };
+
+  const S = { tracks: [], cur: 0, pos: 0, playing: false, started: false, last: 0, drag: null, pxm: 64, startMin: 720, endMin: 1620, day: window.HNY_DAY || new Date().setHours(0, 0, 0, 0) };
+
+  const clock = m => { const t = Math.floor(S.startMin + m) % 1440; return p2(Math.floor(t / 60)) + ':' + p2(t % 60); };
+  const dateTag = n => { const d = new Date(S.day); d.setDate(d.getDate() + n); return d.toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit' }).replace('.', ''); };
+  const durMin = t => t.dur / 60000;
+  const offMin = i => S.tracks.slice(0, i).reduce((a, t) => a + durMin(t), 0);
+  const hash = s => [...String(s)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
+  const color = t => t.color || `hsl(${((t.seed ?? hash(t.id || t.name)) * 47) % 360} 70% 40%)`;
+  const coverCss = t => t.img ? `background:url('${esc(t.img)}') center/cover` : '';
+  const drv = () => { const d = window.HNY.driver; return d && d.ready && d.ready() ? d : null; };
+
+  const toast = m => {
+    toastEl.textContent = m; toastEl.style.opacity = 1; toastEl.style.transform = 'translate(-50%,0)';
+    clearTimeout(toast.t);
+    toast.t = setTimeout(() => { toastEl.style.opacity = 0; toastEl.style.transform = 'translate(-50%,20px)'; }, 2400);
+  };
+
+  function rnd(seed) { let s = (seed + 1) * 9301 + 49297; return () => (s = (s * 9301 + 49297) % 233280) / 233280; }
+  function bars(t, i) {
+    const w = durMin(t) * S.pxm - 6 - 62 - 40;
+    const n = Math.max(6, Math.min(70, Math.floor(w / 6)));
+    const r = rnd(t.seed ?? hash(t.id || t.name)); let h = '';
+    for (let k = 0; k < n; k++) h += `<i style="height:${25 + r() * 75}%"></i>`;
+    return h;
+  }
+
+  /* ---------- desenhar ---------- */
+  function render() {
+    const total = offMin(S.tracks.length), end = S.endMin - S.startMin;
+    const len = Math.max(total, end > 0 ? end : 0) + 2;
+    stage.style.setProperty('--len', len);
+    const step = S.pxm >= 100 ? 5 : S.pxm >= 60 ? 10 : S.pxm >= 30 ? 30 : 60;
+    let h = '', acc = 0;
+    let pd = -1;
+    for (let m = 0; m <= len; m += step) {
+      const dn = Math.floor((S.startMin + m) / 1440);
+      h += `<div class="hny-mark" style="--m:${m}">${dn !== pd ? `<small>${dateTag(dn)}</small>` : ''}<b>${clock(m)}</b><i></i></div>`;
+      pd = dn;
+    }
+    S.tracks.forEach((t, i) => {
+      h += `<article class="hny-blk${i === S.cur ? ' on' : ''}" data-i="${i}" style="--s:${acc};--d:${durMin(t)};--c:${color(t)}"><div class="hny-cover" style="${coverCss(t)}"></div><div class="hny-meta"><b>${esc(t.name)}</b><div class="hny-code">${bars(t, i)}</div></div><div class="hny-prog"></div></article>`;
+      acc += durMin(t);
+    });
+    if (end - total > 0.5) h += `<button class="hny-slot" data-slot style="--s:${total};--d:${end - total}"><span>+</span></button>`;
+    h += '<div class="hny-head" style="transition:none"></div>';
+    inner.innerHTML = h;
+    renderList(); updateNow(); setHead();
+  }
+
+  function renderList() {
+    let acc = 0, h = '';
+    S.tracks.forEach((t, i) => {
+      h += `<div class="hny-row${i === S.cur ? ' on' : ''}" data-i="${i}"><span class="grip">⋮⋮</span><div class="hny-cover" style="--c:${color(t)};${coverCss(t)}"></div><div class="info"><div class="nm">${esc(t.name)}</div><div class="ar">${esc(t.artists)}</div></div><div class="tm"><b>${clock(acc)}</b><br>${mmss(t.dur)}</div></div>`;
+      acc += durMin(t);
+    });
+    listEl.innerHTML = h;
+  }
+
+  function updateNow() {
+    const t = S.tracks[S.cur]; if (!t) return;
+    inner.querySelectorAll('.hny-blk').forEach(b => b.classList.toggle('on', +b.dataset.i === S.cur));
+    inner.querySelectorAll('.hny-blk:not(.on) .hny-prog').forEach(p => p.style.width = '');
+    listEl.querySelectorAll('.hny-row').forEach(r => r.classList.toggle('on', +r.dataset.i === S.cur));
+    nowB.textContent = t.name; nowS.textContent = t.artists || '';
+    footCover.style.cssText = `--c:${color(t)};${coverCss(t)}`;
+    bPlay.textContent = S.playing ? '⏸' : '▶';
+  }
+
+  function setHead() {
+    const t = S.tracks[S.cur]; if (!t) return;
+    const m = offMin(S.cur) + S.pos / 60000;
+    const head = inner.querySelector('.hny-head'); if (head) head.style.left = (m * S.pxm) + 'px';
+    const pg = inner.querySelector('.hny-blk.on .hny-prog'); if (pg) pg.style.width = Math.min(100, S.pos / t.dur * 100) + '%';
+    pbar.style.width = Math.min(100, S.pos / t.dur * 100) + '%';
+    ptime.textContent = mmss(S.pos) + ' / ' + mmss(t.dur);
+    if (S.playing && !S.drag && Date.now() > (S.freeUntil || 0)) {
+      const x = 60 + m * S.pxm, vx = x - scroller.scrollLeft;
+      if (vx > scroller.clientWidth * 0.8 || vx < 0) scroller.scrollTo({ left: x - scroller.clientWidth * 0.25, behavior: 'smooth' });
+    }
+  }
+
+  /* ---------- player ---------- */
+  function play(i, off = 0) {
+    if (!S.tracks[i]) return;
+    S.freeUntil = 0; S.dirty = false; S.cur = i; S.pos = off; S.playing = true; S.started = true; S.last = performance.now();
+    if (drv()) drv().play(S.tracks[i], off);
+    updateNow(); setHead();
+  }
+  function toggle() {
+    if (!S.tracks.length) return;
+    const d = drv();
+    if (S.playing) { S.playing = false; if (d) d.pause(); }
+    else {
+      S.playing = true; S.last = performance.now();
+      if (d) { if (S.started && !S.dirty) d.resume(); else d.play(S.tracks[S.cur], S.pos); S.started = true; S.dirty = false; }
+    }
+    updateNow();
+  }
+  const step = d => play(Math.min(Math.max(S.cur + d, 0), S.tracks.length - 1));
+
+  function frame(now) {
+    if (S.playing && S.tracks.length) {
+      const d = drv(), t = S.tracks[S.cur];
+      if (d && !d.isPaused()) S.pos = d.position(); else S.pos += now - S.last;
+      S.last = now;
+      if (S.pos >= t.dur) {
+        if (d) S.pos = t.dur;
+        else if (S.cur < S.tracks.length - 1) play(S.cur + 1);
+        else { S.playing = false; S.pos = 0; updateNow(); }
+      }
+      setHead();
+    }
+    requestAnimationFrame(frame);
+  }
+let pauseT;
+document.addEventListener('hny:state', e => {
+  clearTimeout(pauseT);
+  if (e.detail.paused) pauseT = setTimeout(() => {
+    if (S.playing && drv() && drv().isPaused()) { S.playing = false; updateNow(); }
+  }, 800);
+});
+
+  /* o Spotify trocou de faixa sozinho */
+  document.addEventListener('hny:playing', e => {
+    const i = e.detail.index; if (i < 0) return;
+    if (i !== S.cur) { S.cur = i; S.pos = 0; }
+    S.playing = true; S.started = true; S.last = performance.now();
+    updateNow(); setHead();
+  });
+
+  /* ---------- arrastar para reordenar ---------- */
+  inner.addEventListener('pointerdown', e => {
+    const b = e.target.closest('.hny-blk'); if (!b || e.button !== 0) return;
+    const i = +b.dataset.i, x0 = e.clientX, rect = b.getBoundingClientRect(), sc0 = scroller.scrollLeft;
+    const blocks = [...inner.querySelectorAll('.hny-blk')];
+    const centers = blocks.map(o => o.offsetLeft + o.offsetWidth / 2);
+    const gap = b.offsetWidth + 6;
+    let moved = false, to = i, lastX = x0, raf = 0;
+    b.setPointerCapture(e.pointerId);
+
+    const place = () => {
+      const dx = lastX - x0 + (scroller.scrollLeft - sc0);
+      if (!moved && Math.abs(dx) < 5) return;
+      if (!moved) { moved = true; S.drag = true; b.style.transition = 'none'; b.style.zIndex = 10; auto(); }
+      b.style.transform = `translateX(${dx}px) scale(1.04)`;
+      const mine = centers[i] + dx; to = 0;
+      centers.forEach((c, k) => { if (k !== i && c < mine) to++; });
+      blocks.forEach((o, k) => {
+        if (k === i) return;
+        o.style.transform = (k > i && k <= to) ? `translateX(${-gap}px)` : (k < i && k >= to) ? `translateX(${gap}px)` : '';
+      });
+    };
+    const auto = () => {
+      const r = scroller.getBoundingClientRect();
+      if (lastX < r.left + 60) scroller.scrollLeft -= 14; else if (lastX > r.right - 60) scroller.scrollLeft += 14;
+      place(); raf = requestAnimationFrame(auto);
+    };
+    const move = ev => { lastX = ev.clientX; place(); };
+    
+    const up = ev => {
+      b.removeEventListener('pointermove', move);
+      b.removeEventListener('pointerup', up);
+      b.removeEventListener('pointercancel', up);
+      S.drag = null;
+      cancelAnimationFrame(raf);
+      if (moved) { if (to !== i) reorder(i, to); else render(); }
+      else play(i, Math.round((ev.clientX - rect.left) / rect.width * S.tracks[i].dur));
+    };
+    b.addEventListener('pointermove', move);
+    b.addEventListener('pointerup', up);
+    b.addEventListener('pointercancel', up);
+  });
+
+  function reorder(from, to) {
+    const cur = S.tracks[S.cur];
+    const [m] = S.tracks.splice(from, 1); S.tracks.splice(to, 0, m);
+    S.cur = S.tracks.indexOf(cur);
+    render();
+    if (S.playing && drv()) drv().play(S.tracks[S.cur], S.pos); else S.dirty = true;
+    document.dispatchEvent(new CustomEvent('hny:reorder', { detail: { from, to, tracks: S.tracks.slice() } }));
+  }
+
+  /* ---------- arrastar na lista ---------- */
+  listEl.addEventListener('pointerdown', e => {
+    const g = e.target.closest('.grip'); if (!g || e.button !== 0) return;
+    const row = g.closest('.hny-row'), i = +row.dataset.i;
+    const rows = [...listEl.querySelectorAll('.hny-row')];
+    const sc0 = listEl.scrollTop, y0 = e.clientY, h = row.offsetHeight;
+    const tops = rows.map(r => r.getBoundingClientRect().top + r.offsetHeight / 2 + sc0);
+    let to = i, lastY = y0, raf = 0;
+    e.preventDefault(); g.setPointerCapture(e.pointerId);
+    row.style.transition = 'none'; row.style.zIndex = 5; row.style.position = 'relative'; row.style.background = 'var(--soft)';
+    const apply = () => {
+      const dy = lastY - y0 + (listEl.scrollTop - sc0);
+      row.style.transform = `translateY(${dy}px)`;
+      const mine = tops[i] + dy; to = 0;
+      tops.forEach((c, k) => { if (k !== i && c < mine) to++; });
+      rows.forEach((o, k) => {
+        if (k === i) return;
+        o.style.transform = (k > i && k <= to) ? `translateY(${-h}px)` : (k < i && k >= to) ? `translateY(${h}px)` : '';
+      });
+    };
+    const auto = () => {
+      const r = listEl.getBoundingClientRect();
+      if (lastY < r.top + 40) listEl.scrollTop -= 12; else if (lastY > r.bottom - 40) listEl.scrollTop += 12;
+      apply(); raf = requestAnimationFrame(auto);
+    };
+    raf = requestAnimationFrame(auto);
+    const move = ev => { lastY = ev.clientY; };
+    const up = () => {
+      cancelAnimationFrame(raf);
+      g.removeEventListener('pointermove', move); g.removeEventListener('pointerup', up); g.removeEventListener('pointercancel', up);
+      if (to !== i) reorder(i, to); else render();
+    };
+    g.addEventListener('pointermove', move); g.addEventListener('pointerup', up); g.addEventListener('pointercancel', up);
+  });
+
+  /* ---------- menus ---------- */
+
+  const syncEnd = () => {
+  const m = document.querySelectorAll('.hny-cards .hny-menu')[2];
+  const t = p2(Math.floor((S.endMin % 1440) / 60)) + ':' + p2(S.endMin % 60) + ' · ' + (S.endMin >= 1440 ? 'dia seguinte' : 'mesmo dia');
+  m.querySelectorAll('.hny-opt').forEach(x => x.classList.toggle('on', x.textContent === t));
+  m.querySelector('[data-val]').textContent = t;
+};
+  const closeAll = () => document.querySelectorAll('.hny-menu.open').forEach(o => o.classList.remove('open'));
+  document.querySelectorAll('.hny-menu').forEach(m => {
+    m.querySelector('[data-pop]').addEventListener('click', e => {
+      e.stopPropagation(); const was = m.classList.contains('open'); closeAll(); if (!was) { m.classList.add('open'); const p = m.querySelector('.hny-pop'), on = p.querySelector('.hny-opt.on'); if (on) p.scrollTop = on.offsetTop - 80; }
+    });
+    m.querySelectorAll('.hny-opt').forEach(o => o.addEventListener('click', () => {
+      m.querySelectorAll('.hny-opt').forEach(x => x.classList.remove('on')); o.classList.add('on');
+      m.querySelector('[data-val]').textContent = o.textContent;
+      const label = (m.querySelector('small') || {}).textContent;
+      const hm = /(\d\d):(\d\d)/.exec(o.textContent);
+      if (o.dataset.day) { S.day = +o.dataset.day; render(); }
+      if (o.dataset.pxm) { S.pxm = +o.dataset.pxm; root.style.setProperty('--pxm', S.pxm); render(); }
+      if (hm && label === 'Começa às') { S.startMin = +hm[1] * 60 + +hm[2]; if (S.endMin <= S.startMin) { S.endMin += 1440; syncEnd(); } render(); }
+if (hm && label === 'Termina às') { S.endMin = +hm[1] * 60 + +hm[2] + (/seguinte/.test(o.textContent) ? 1440 : 0); if (S.endMin <= S.startMin) { S.endMin += 1440; syncEnd(); toast('Fim ajustado para o dia seguinte'); } render(); }
+      closeAll();
+    }));
+  });
+  document.addEventListener('click', closeAll);
+
+  /* ---------- botões e teclado ---------- */
+  bPlay.onclick = toggle; bNext.onclick = () => step(1); bPrev.onclick = () => step(-1);
+  listEl.addEventListener('click', e => { const r = e.target.closest('.hny-row'); if (r && !e.target.closest('.grip')) play(+r.dataset.i); });
+  inner.addEventListener('click', e => { if (e.target.closest('[data-slot]')) toast('Adicione músicas à playlist no Spotify para preencher'); });
+  scroller.addEventListener('pointerdown', () => { S.freeUntil = Date.now() + 8000; });
+  scroller.addEventListener('wheel', e => {
+    S.freeUntil = Date.now() + 8000;
+    if (e.shiftKey && Math.abs(e.deltaY) > Math.abs(e.deltaX)) { scroller.scrollLeft += e.deltaY; e.preventDefault(); }
+  }, { passive: false });
+  document.addEventListener('keydown', e => {
+    if (e.code === 'Space' && (() => { const r = root.getBoundingClientRect(); return r.top < innerHeight / 2 && r.bottom > innerHeight / 2; })() && !/INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target.tagName)) { e.preventDefault(); toggle(); }
+  });
+
+  /* ---------- API pública ---------- */
+  function setTracks(list) { S.tracks = list; S.cur = Math.min(S.cur, Math.max(list.length - 1, 0)); render(); }
+  window.HNY = {
+    driver: null, state: S, setTracks, play, toggle, render, toast,
+    next: () => step(1), prev: () => step(-1),
+    open() { root.style.display = ''; document.dispatchEvent(new CustomEvent('hny:open')); },
+    close() { if (S.playing) toggle(); root.style.display = 'none'; document.dispatchEvent(new CustomEvent('hny:close')); }
+  };
+
+  /* músicas de exemplo (o Spotify substitui ao conectar) */
+  const names = ['Cry For Me', 'Auld Lang Syne', 'Dancing Queen', 'Celebration', 'Uptown Funk', 'Levitating', 'Titanium', 'September'];
+  setTracks(Array.from({ length: 24 }, (_, i) => ({
+    name: names[i % names.length], artists: 'Artista ' + (i % 6 + 1), dur: (170 + (i * 53) % 120) * 1000, seed: i
+  })));
+  requestAnimationFrame(t => { S.last = t; frame(t); });
+})();
+</script>
+<script>
+
+(() => {
+  /* ================= CONFIG ================= */
+  const CFG = {
+    clientId: '76fb9e7accbf43e48bc3f0f309f2010e',
+    redirect: location.origin + location.pathname,
+    playlistName: 'Happy New Year',
+    scopes: [
+      'streaming', 'user-read-email', 'user-read-private',
+      'user-read-playback-state', 'user-modify-playback-state',
+      'playlist-read-private', 'playlist-read-collaborative',
+      'playlist-modify-private', 'playlist-modify-public'
+    ].join(' '),
+    connectBtnId: 'hny-conn' // opcional: se não existir, cria um botão flutuante
+  };
+
+  /* ================= ADAPTER (ligação com a Parte 2) ================= */
+  const ADAPTER = {
+    // entrega a lista para a linha do tempo
+    setTracks(list) {
+      const H = window.HNY || {};
+      (H.setTracks || H.load || H.render || (() => console.warn('HNY.setTracks não encontrado')))
+        .call(H, list);
+    },
+    // ordem atual da linha do tempo
+    getTracks() { return (window.HNY && window.HNY.state && window.HNY.state.tracks.length) ? window.HNY.state.tracks : tracks; }
+  };
+
+  /* ================= util ================= */
+  const $ = id => document.getElementById(id);
+  const mem = {};
+  const store = {
+    get(k) { try { const v = localStorage.getItem(k); return v === null ? mem[k] : v; } catch (e) { return mem[k]; } },
+    set(k, v) { mem[k] = v; try { localStorage.setItem(k, v); } catch (e) {} },
+    del(k) { delete mem[k]; try { localStorage.removeItem(k); } catch (e) {} }
+  };
+  const b64 = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  const toast = msg => {
+    let t = $('hny-toast');
+    if (!t) {
+      t = document.createElement('div'); t.id = 'hny-toast';
+      t.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:#14161a;color:#fff;padding:10px 18px;border-radius:14px;font:600 13px system-ui;opacity:0;transition:.3s;z-index:99999;pointer-events:none';
+      document.body.appendChild(t);
+    }
+    t.textContent = msg; t.style.opacity = 1; t.style.transform = 'translateX(-50%)';
+    clearTimeout(t._h); t._h = setTimeout(() => { t.style.opacity = 0; t.style.transform = 'translateX(-50%) translateY(20px)'; }, 3200);
+  };
+
+  /* ================= auth (PKCE) ================= */
+  let token = null, expires = 0;
+
+  async function login() {
+    const v = b64(crypto.getRandomValues(new Uint8Array(48)));
+    const ch = b64(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(v)));
+    store.set('hny_verifier', v);
+    location.href = 'https://accounts.spotify.com/authorize?' + new URLSearchParams({
+      client_id: CFG.clientId, response_type: 'code', redirect_uri: CFG.redirect,
+      scope: CFG.scopes, code_challenge_method: 'S256', code_challenge: ch
+    });
+  }
+
+  async function tokenReq(params) {
+    const r = await fetch('https://accounts.spotify.com/api/token', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ client_id: CFG.clientId, ...params })
+    });
+    const j = await r.json();
+    if (!j.access_token) throw new Error('Login do Spotify falhou');
+    token = j.access_token; expires = Date.now() + (j.expires_in - 60) * 1000;
+    if (j.refresh_token) store.set('hny_refresh', j.refresh_token);
+    return token;
+  }
+
+  async function getToken() {
+    if (token && Date.now() < expires) return token;
+    const rt = store.get('hny_refresh');
+    if (!rt) throw new Error('Conecte ao Spotify');
+    return tokenReq({ grant_type: 'refresh_token', refresh_token: rt }).catch(() => { store.del('hny_refresh'); throw new Error('Conecte ao Spotify'); });
+  }
+
+  async function api(path, opt = {}) {
+    const url = path.startsWith('http') ? path : 'https://api.spotify.com/v1' + path;
+    const r = await fetch(url, {
+      ...opt,
+      headers: { Authorization: 'Bearer ' + await getToken(), 'Content-Type': 'application/json', ...(opt.headers || {}) },
+      body: opt.body && typeof opt.body !== 'string' ? JSON.stringify(opt.body) : opt.body
+    });
+    if (r.status === 204) return null;
+    const txt = await r.text();
+    const j = txt ? JSON.parse(txt) : null;
+    if (!r.ok) { const e = new Error((j && j.error && j.error.message) || 'Erro ' + r.status); e.status = r.status; throw e; }
+    return j;
+  }
+
+  /* ================= playlist ================= */
+  let tracks = [], playlistId = null, itemsPath = 'items', remote = [], plAll = [];
+
+  function fillPlaylistMenu(selId) {
+    const m = document.getElementById('hny-m-pl'); if (!m) return;
+    const pop = m.querySelector('.hny-pop'); pop.innerHTML = '';
+    plAll.forEach(p => {
+      const b = document.createElement('button');
+      b.className = 'hny-opt' + (p.id === selId ? ' on' : '');
+      b.textContent = p.name;
+      b.onclick = async () => {
+        pop.querySelectorAll('.hny-opt').forEach(x => x.classList.remove('on')); b.classList.add('on');
+        m.querySelector('[data-val]').textContent = p.name;
+        try { await openPlaylist(p.id); } catch (e) { toast(e.message); }
+      };
+      pop.appendChild(b);
+    });
+    const cur = plAll.find(p => p.id === selId);
+    if (cur) m.querySelector('[data-val]').textContent = cur.name;
+  }
+
+  async function openPlaylist(id) {
+    const H = window.HNY;
+    if (H && H.state.playing) H.toggle();
+    playlistId = id;
+    let u = `/playlists/${id}/items?limit=100`;
+    try { await api(u); itemsPath = 'items'; } catch (e) { itemsPath = 'tracks'; u = `/playlists/${id}/tracks?limit=100`; }
+    const out = []; remote = [];
+    while (u) {
+      const j = await api(u);
+      j.items.forEach(it => {
+        const x = it.item || it.track;
+        const ok = !!(x && x.uri && !x.is_local && x.type !== 'episode');
+        remote.push({ uri: x && x.uri, ok });   // guarda também arquivos locais e podcasts
+        if (!ok) return;
+        const imgs = (x.album && x.album.images) || [];
+        out.push({
+          id: x.id, uri: x.uri, name: x.name,
+          artists: (x.artists || []).map(a => a.name).join(', '),
+          dur: x.duration_ms, duration: x.duration_ms,
+          img: (imgs[1] || imgs[0] || {}).url || null,
+          color: null
+        });
+      });
+      u = j.next;
+    }
+    tracks = out;
+    if (H) { const S = H.state; S.cur = 0; S.pos = 0; S.started = false; S.dirty = false; }
+    ADAPTER.setTracks(tracks);
+    paintColors(tracks);
+  }
+
+  async function loadPlaylist() {
+    plAll = []; let url = '/me/playlists?limit=50';
+    while (url) { const j = await api(url); plAll.push(...j.items.filter(Boolean)); url = j.next; }
+    if (!plAll.length) throw new Error('Nenhuma playlist encontrada');
+    const def = plAll.find(p => p.name.toLowerCase() === CFG.playlistName.toLowerCase()) || plAll[0];
+    if (def.name.toLowerCase() !== CFG.playlistName.toLowerCase()) toast('Playlist "' + CFG.playlistName + '" não encontrada. Abri: ' + def.name);
+    fillPlaylistMenu(def.id);
+    await openPlaylist(def.id);
+  }
+
+  /* ================= cores das capas ================= */
+  function coverColor(src) {
+    return new Promise(res => {
+      const im = new Image(); im.crossOrigin = 'anonymous';
+      im.onload = () => {
+        try {
+          const c = document.createElement('canvas'); c.width = c.height = 24;
+          const x = c.getContext('2d'); x.drawImage(im, 0, 0, 24, 24);
+          const d = x.getImageData(0, 0, 24, 24).data;
+          let best = null, bs = -1, r = 0, g = 0, b = 0, n = 0;
+          for (let i = 0; i < d.length; i += 4) {
+            const R = d[i], G = d[i + 1], B = d[i + 2];
+            const mx = Math.max(R, G, B), mn = Math.min(R, G, B);
+            const sat = mx ? (mx - mn) / mx : 0, br = mx / 255;
+            const score = sat * 0.7 + br * 0.3;
+            if (br > .2 && score > bs) { bs = score; best = [R, G, B]; }
+            r += R; g += G; b += B; n++;
+          }
+          const p = best || [r / n, g / n, b / n];
+          const L = (0.299 * p[0] + 0.587 * p[1] + 0.114 * p[2]) / 255, k = L > 0.5 ? 0.5 / L : 1;
+res(`rgb(${p.map(v => Math.round(v * k)).join(',')})`);
+        } catch (e) { res(null); }
+      };
+      im.onerror = () => res(null);
+      im.src = src;
+    });
+  }
+
+  async function paintColors(list) {
+    await Promise.all(list.map(async t => {
+      if (t.img && !t.color) t.color = await coverColor(t.img);
+    }));
+    ADAPTER.setTracks(ADAPTER.getTracks().map(t => {
+      const s = list.find(x => x.id === t.id); return s ? { ...t, color: s.color } : t;
+    }));
+  }
+
+  /* ================= sincronizar ordem (move só a faixa arrastada) ================= */
+  let queue = Promise.resolve();
+  document.addEventListener('hny:reorder', e => {
+    const d = e.detail || {};
+    if (!playlistId || typeof d.from !== 'number') return;
+    const pid = playlistId;
+    queue = queue.then(() => moveRemote(pid, d.from, d.to)).catch(err => toast('Erro ao salvar: ' + err.message));
+  });
+
+  async function moveRemote(pid, from, to) {
+    if (pid !== playlistId) return;
+    const pf = []; remote.forEach((r, k) => { if (r.ok) pf.push(k); });
+    const src = pf[from]; if (src === undefined) return;
+    const others = pf.filter((_, k) => k !== from); if (!others.length) return;
+    const before = to < others.length ? others[to] : others[others.length - 1] + 1;
+    if (before === src || before === src + 1) return;
+    await api(`/playlists/${pid}/${itemsPath}`, { method: 'PUT', body: { range_start: src, insert_before: before, range_length: 1 } });
+    const [it] = remote.splice(src, 1);
+    remote.splice(before > src ? before - 1 : before, 0, it);
+    toast('Playlist atualizada no Spotify');
+  }
+
+  /* ================= player real ================= */
+  let player = null, deviceId = null;
+  let st = { paused: true, pos: 0, at: 0, uri: null };
+
+  function loadSDK() {
+    return new Promise(res => {
+      if (window.Spotify) return res();
+      window.onSpotifyWebPlaybackSDKReady = res;
+      const s = document.createElement('script');
+      s.src = 'https://sdk.scdn.co/spotify-player.js'; document.head.appendChild(s);
+    });
+  }
+
+  async function initPlayer() {
+    await loadSDK();
+    player = new Spotify.Player({
+      name: 'Happy New Year',
+      getOAuthToken: async cb => cb(await getToken()),
+      volume: 0.8
+    });
+    player.addListener('ready', ({ device_id }) => { deviceId = device_id; toast('Player pronto'); });
+    player.addListener('initialization_error', e => toast(e.message));
+    player.addListener('authentication_error', e => toast(e.message));
+    player.addListener('account_error', () => toast('O player exige conta Premium'));
+    player.addListener('player_state_changed', s => {
+      if (!s) return;
+      const prevUri = st.uri;
+      st = { paused: s.paused, pos: s.position, at: performance.now(), uri: s.track_window.current_track.uri };
+      document.dispatchEvent(new CustomEvent('hny:state', { detail: { paused: s.paused } }));
+      if (st.uri !== prevUri) {
+        const order = ADAPTER.getTracks();
+        const i = order.findIndex(t => t.uri === st.uri);
+        document.dispatchEvent(new CustomEvent('hny:playing', { detail: { index: i, uri: st.uri } }));
+      }
+    });
+    await player.connect();
+  }
+
+  const indexOf = t => {
+    const order = ADAPTER.getTracks();
+    if (typeof t === 'number') return t;
+    return order.findIndex(x => x === t || (t && (x.uri === t.uri || x.id === t.id)));
+  };
+
+  window.HNY = window.HNY || {};
+  window.addEventListener('unhandledrejection', e => toast((e.reason && e.reason.message) || 'Erro no Spotify'));
+window.HNY.driver = {
+    async play(track, offsetMs = 0) {
+      if (!deviceId) { toast('Player ainda conectando…'); return; }
+      const order = ADAPTER.getTracks();
+      const i = Math.max(0, indexOf(track));
+      const uris = order.slice(i, i + 100).map(t => t.uri);
+      await api('/me/player/play?device_id=' + deviceId, {
+        method: 'PUT', body: { uris, position_ms: Math.round(offsetMs) }
+      });
+      st = { paused: false, pos: offsetMs, at: performance.now(), uri: uris[0] };
+    },
+    pause() { return player && player.pause(); },
+    resume() { return player && player.resume(); },
+    position() { // ms dentro da faixa atual, síncrono
+      return st.paused ? st.pos : st.pos + (performance.now() - st.at);
+    },
+    isPaused() { return st.paused; },
+    ready() { return !!deviceId; }
+  };
+
+  /* ================= botão e arranque ================= */
+  function connected() {
+    const b = $(CFG.connectBtnId);
+    if (b) { b.textContent = 'Conectado'; b.disabled = true; }
+  }
+
+  function ensureButton() {
+    let b = $(CFG.connectBtnId);
+    if (!b) {
+      b = document.createElement('button'); b.id = CFG.connectBtnId; b.textContent = 'Conectar ao Spotify';
+      b.style.cssText = 'position:fixed;top:16px;right:16px;z-index:9999;border:0;border-radius:14px;padding:10px 18px;background:#14161a;color:#fff;font:600 14px system-ui;cursor:pointer;transition:transform .15s';
+      b.onmouseenter = () => b.style.transform = 'translateY(-2px)';
+      b.onmouseleave = () => b.style.transform = '';
+      document.body.appendChild(b);
+    }
+    b.onclick = login;
+  }
+
+  async function boot() {
+    ensureButton();
+    const code = new URLSearchParams(location.search).get('code');
+    try {
+      if (code) {
+        await tokenReq({ grant_type: 'authorization_code', code, redirect_uri: CFG.redirect, code_verifier: store.get('hny_verifier') });
+        history.replaceState({}, '', CFG.redirect);
+        document.getElementById('happy-new-year').scrollIntoView();
+      } else if (store.get('hny_refresh')) {
+        await getToken();
+      } else return;
+      connected();
+      await loadPlaylist();
+      await initPlayer();
+    } catch (e) {
+      toast(e.message);
+      if (e.message.includes('Conecte')) store.del('hny_refresh');
+    }
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+</script>
 </body>
 </html>
