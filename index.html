@@ -72,7 +72,8 @@
   display:inline-flex;align-items:center;gap:8px;transition:transform .18s,box-shadow .18s,background .18s,border-color .18s}
 .hny-btn:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(20,22,26,.10);border-color:#d3d6dd}
 .hny-btn:active{transform:scale(.95);box-shadow:none}
-.hny-dark{background:var(--tx);color:#fff;border-color:var(--tx)}
+.hny-btn.hny-dark{background:#14161a!important;color:#fff!important;-webkit-text-fill-color:#fff;border-color:#14161a!important}
+.hny-btn.hny-dark:disabled{opacity:.75}
 .hny-dark:hover{background:#2b2f38}
 .hny-icon{width:42px;padding:0;justify-content:center;font-size:20px}
 .hny-icon:hover{transform:rotate(90deg)}
@@ -1891,7 +1892,7 @@
       pd = dn;
     }
     S.tracks.forEach((t, i) => {
-      h += `<article class="hny-blk${i === S.cur ? ' on' : ''}" data-i="${i}" style="--s:${acc};--d:${durMin(t)};--c:${color(t)}"><div class="hny-cover" style="${coverCss(t)}"></div><div class="hny-meta"><b>${esc(t.name)}</b><div class="hny-code">${bars(t, i)}</div></div><div class="hny-prog"></div></article>`;
+      h += `<article class="hny-blk${i === S.cur ? ' on' : ''}" data-i="${i}" style="--s:${acc};--d:${durMin(t)};--c:${color(t)}"><div class="hny-cover" style="${coverCss(t)}"></div><div class="hny-meta"><b>${esc(t.name)}</b><div class="hny-code">${bars(t, i)}</div></div><div class="hny-prog"></div><button class="hny-rm" type="button" data-rm="${i}" title="Remover da playlist">×</button></article>`;
       acc += durMin(t);
     });
     if (end - total > 0.5) h += `<button class="hny-slot" data-slot style="--s:${total};--d:${end - total}"><span>+</span></button>`;
@@ -1916,7 +1917,7 @@
     listEl.querySelectorAll('.hny-row').forEach(r => r.classList.toggle('on', +r.dataset.i === S.cur));
     nowB.textContent = t.name; nowS.textContent = t.artists || '';
     footCover.style.cssText = `--c:${color(t)};${coverCss(t)}`;
-    bPlay.textContent = S.playing ? '⏸' : '▶';
+    bPlay.textContent = S.playing ? '⏸\uFE0E' : '▶\uFE0E';
   }
 
   function setHead() {
@@ -1983,7 +1984,7 @@ document.addEventListener('hny:state', e => {
 
   /* ---------- arrastar para reordenar ---------- */
   inner.addEventListener('pointerdown', e => {
-    const b = e.target.closest('.hny-blk'); if (!b || e.button !== 0) return;
+    const b = e.target.closest('.hny-blk'); if (!b || e.button !== 0 || e.target.closest('.hny-rm')) return;
     const i = +b.dataset.i, x0 = e.clientX, rect = b.getBoundingClientRect(), sc0 = scroller.scrollLeft;
     const blocks = [...inner.querySelectorAll('.hny-blk')];
     const centers = blocks.map(o => o.offsetLeft + o.offsetWidth / 2);
@@ -2098,7 +2099,11 @@ if (hm && label === 'Termina às') { S.endMin = +hm[1] * 60 + +hm[2] + (/seguint
   /* ---------- botões e teclado ---------- */
   bPlay.onclick = toggle; bNext.onclick = () => step(1); bPrev.onclick = () => step(-1);
   listEl.addEventListener('click', e => { const r = e.target.closest('.hny-row'); if (r && !e.target.closest('.grip')) play(+r.dataset.i); });
-  inner.addEventListener('click', e => { if (e.target.closest('[data-slot]')) toast('Adicione músicas à playlist no Spotify para preencher'); });
+  inner.addEventListener('click', e => {
+    const r = e.target.closest('[data-rm]');
+    if (r) { const i = +r.dataset.rm; document.dispatchEvent(new CustomEvent('hny:remove', { detail: { index: i, track: S.tracks[i] } })); return; }
+    if (e.target.closest('[data-slot]')) toast('Adicione músicas à playlist no Spotify para preencher');
+  });
   scroller.addEventListener('pointerdown', () => { S.freeUntil = Date.now() + 8000; });
   scroller.addEventListener('wheel', e => {
     S.freeUntil = Date.now() + 8000;
@@ -2125,13 +2130,13 @@ if (hm && label === 'Termina às') { S.endMin = +hm[1] * 60 + +hm[2] + (/seguint
   requestAnimationFrame(t => { S.last = t; frame(t); });
 })();
 </script>
-<script>
 
-(() => {
+<script>
+  (() => {
   /* ================= CONFIG ================= */
   const CFG = {
     clientId: '76fb9e7accbf43e48bc3f0f309f2010e',
-    redirect: location.origin + location.pathname,
+    redirect: 'https://vyronx.github.io/vyronx/',
     playlistName: 'Happy New Year',
     scopes: [
       'streaming', 'user-read-email', 'user-read-private',
@@ -2151,7 +2156,7 @@ if (hm && label === 'Termina às') { S.endMin = +hm[1] * 60 + +hm[2] + (/seguint
         .call(H, list);
     },
     // ordem atual da linha do tempo
-    getTracks() { return (window.HNY && window.HNY.state && window.HNY.state.tracks.length) ? window.HNY.state.tracks : tracks; }
+    getTracks() { return (window.HNY && window.HNY.state && window.HNY.state.tracks) || tracks; }
   };
 
   /* ================= util ================= */
@@ -2170,6 +2175,8 @@ if (hm && label === 'Termina às') { S.endMin = +hm[1] * 60 + +hm[2] + (/seguint
       t.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:#14161a;color:#fff;padding:10px 18px;border-radius:14px;font:600 13px system-ui;opacity:0;transition:.3s;z-index:99999;pointer-events:none';
       document.body.appendChild(t);
     }
+    const host = document.fullscreenElement || document.webkitFullscreenElement || document.body;
+    if (t.parentNode !== host) host.appendChild(t);
     t.textContent = msg; t.style.opacity = 1; t.style.transform = 'translateX(-50%)';
     clearTimeout(t._h); t._h = setTimeout(() => { t.style.opacity = 0; t.style.transform = 'translateX(-50%) translateY(20px)'; }, 3200);
   };
@@ -2204,7 +2211,7 @@ if (hm && label === 'Termina às') { S.endMin = +hm[1] * 60 + +hm[2] + (/seguint
     if (token && Date.now() < expires) return token;
     const rt = store.get('hny_refresh');
     if (!rt) throw new Error('Conecte ao Spotify');
-    return tokenReq({ grant_type: 'refresh_token', refresh_token: rt }).catch(() => { store.del('hny_refresh'); throw new Error('Conecte ao Spotify'); });
+    return tokenReq({ grant_type: 'refresh_token', refresh_token: rt });
   }
 
   async function api(path, opt = {}) {
@@ -2222,40 +2229,26 @@ if (hm && label === 'Termina às') { S.endMin = +hm[1] * 60 + +hm[2] + (/seguint
   }
 
   /* ================= playlist ================= */
-  let tracks = [], playlistId = null, itemsPath = 'items', remote = [], plAll = [];
+  let tracks = [], playlistId = null, itemsPath = 'items';
 
-  function fillPlaylistMenu(selId) {
-    const m = document.getElementById('hny-m-pl'); if (!m) return;
-    const pop = m.querySelector('.hny-pop'); pop.innerHTML = '';
-    plAll.forEach(p => {
-      const b = document.createElement('button');
-      b.className = 'hny-opt' + (p.id === selId ? ' on' : '');
-      b.textContent = p.name;
-      b.onclick = async () => {
-        pop.querySelectorAll('.hny-opt').forEach(x => x.classList.remove('on')); b.classList.add('on');
-        m.querySelector('[data-val]').textContent = p.name;
-        try { await openPlaylist(p.id); } catch (e) { toast(e.message); }
-      };
-      pop.appendChild(b);
-    });
-    const cur = plAll.find(p => p.id === selId);
-    if (cur) m.querySelector('[data-val]').textContent = cur.name;
-  }
+  async function loadPlaylist() {
+    let url = '/me/playlists?limit=50', found = null;
+    while (url && !found) {
+      const j = await api(url);
+      found = j.items.find(p => p && p.name.toLowerCase() === CFG.playlistName.toLowerCase());
+      url = j.next;
+    }
+    if (!found) throw new Error('Playlist "' + CFG.playlistName + '" não encontrada');
+    playlistId = found.id;
 
-  async function openPlaylist(id) {
-    const H = window.HNY;
-    if (H && H.state.playing) H.toggle();
-    playlistId = id;
-    let u = `/playlists/${id}/items?limit=100`;
-    try { await api(u); itemsPath = 'items'; } catch (e) { itemsPath = 'tracks'; u = `/playlists/${id}/tracks?limit=100`; }
-    const out = []; remote = [];
+    let u = `/playlists/${playlistId}/items?limit=100`;
+    try { await api(u); } catch (e) { itemsPath = 'tracks'; u = `/playlists/${playlistId}/tracks?limit=100`; }
+    const out = [];
     while (u) {
       const j = await api(u);
       j.items.forEach(it => {
         const x = it.item || it.track;
-        const ok = !!(x && x.uri && !x.is_local && x.type !== 'episode');
-        remote.push({ uri: x && x.uri, ok });   // guarda também arquivos locais e podcasts
-        if (!ok) return;
+        if (!x || !x.uri || x.is_local || x.type === 'episode') return;
         const imgs = (x.album && x.album.images) || [];
         out.push({
           id: x.id, uri: x.uri, name: x.name,
@@ -2268,19 +2261,8 @@ if (hm && label === 'Termina às') { S.endMin = +hm[1] * 60 + +hm[2] + (/seguint
       u = j.next;
     }
     tracks = out;
-    if (H) { const S = H.state; S.cur = 0; S.pos = 0; S.started = false; S.dirty = false; }
     ADAPTER.setTracks(tracks);
     paintColors(tracks);
-  }
-
-  async function loadPlaylist() {
-    plAll = []; let url = '/me/playlists?limit=50';
-    while (url) { const j = await api(url); plAll.push(...j.items.filter(Boolean)); url = j.next; }
-    if (!plAll.length) throw new Error('Nenhuma playlist encontrada');
-    const def = plAll.find(p => p.name.toLowerCase() === CFG.playlistName.toLowerCase()) || plAll[0];
-    if (def.name.toLowerCase() !== CFG.playlistName.toLowerCase()) toast('Playlist "' + CFG.playlistName + '" não encontrada. Abri: ' + def.name);
-    fillPlaylistMenu(def.id);
-    await openPlaylist(def.id);
   }
 
   /* ================= cores das capas ================= */
@@ -2302,8 +2284,7 @@ if (hm && label === 'Termina às') { S.endMin = +hm[1] * 60 + +hm[2] + (/seguint
             r += R; g += G; b += B; n++;
           }
           const p = best || [r / n, g / n, b / n];
-          const L = (0.299 * p[0] + 0.587 * p[1] + 0.114 * p[2]) / 255, k = L > 0.5 ? 0.5 / L : 1;
-res(`rgb(${p.map(v => Math.round(v * k)).join(',')})`);
+          res(`rgb(${p.map(Math.round).join(',')})`);
         } catch (e) { res(null); }
       };
       im.onerror = () => res(null);
@@ -2312,35 +2293,38 @@ res(`rgb(${p.map(v => Math.round(v * k)).join(',')})`);
   }
 
   async function paintColors(list) {
-    await Promise.all(list.map(async t => {
+    for (const t of list) {
       if (t.img && !t.color) t.color = await coverColor(t.img);
-    }));
+    }
     ADAPTER.setTracks(ADAPTER.getTracks().map(t => {
       const s = list.find(x => x.id === t.id); return s ? { ...t, color: s.color } : t;
     }));
   }
 
-  /* ================= sincronizar ordem (move só a faixa arrastada) ================= */
-  let queue = Promise.resolve();
-  document.addEventListener('hny:reorder', e => {
-    const d = e.detail || {};
-    if (!playlistId || typeof d.from !== 'number') return;
-    const pid = playlistId;
-    queue = queue.then(() => moveRemote(pid, d.from, d.to)).catch(err => toast('Erro ao salvar: ' + err.message));
-  });
-
-  async function moveRemote(pid, from, to) {
-    if (pid !== playlistId) return;
-    const pf = []; remote.forEach((r, k) => { if (r.ok) pf.push(k); });
-    const src = pf[from]; if (src === undefined) return;
-    const others = pf.filter((_, k) => k !== from); if (!others.length) return;
-    const before = to < others.length ? others[to] : others[others.length - 1] + 1;
-    if (before === src || before === src + 1) return;
-    await api(`/playlists/${pid}/${itemsPath}`, { method: 'PUT', body: { range_start: src, insert_before: before, range_length: 1 } });
-    const [it] = remote.splice(src, 1);
-    remote.splice(before > src ? before - 1 : before, 0, it);
-    toast('Playlist atualizada no Spotify');
+  /* ================= sincronizar ordem ================= */
+  let syncTimer = null, syncing = false;
+  function scheduleSync(order) {
+    clearTimeout(syncTimer);
+    syncTimer = setTimeout(() => pushOrder(order), 900);
   }
+  async function pushOrder(order) {
+    if (!playlistId || syncing) { if (syncing) scheduleSync(order); return; }
+    syncing = true;
+    try {
+      const uris = order.map(t => t.uri).filter(Boolean);
+      const path = `/playlists/${playlistId}/${itemsPath}`;
+      await api(path, { method: 'PUT', body: { uris: uris.slice(0, 100) } });
+      for (let i = 100; i < uris.length; i += 100)
+        await api(path, { method: 'POST', body: { uris: uris.slice(i, i + 100) } });
+      tracks = order;
+      toast('Playlist atualizada no Spotify');
+    } catch (e) { toast('Erro ao salvar: ' + e.message); }
+    syncing = false;
+  }
+  document.addEventListener('hny:reorder', e => {
+    const list = (e.detail && e.detail.tracks) || [];
+    if (list.length) scheduleSync(list);
+  });
 
   /* ================= player real ================= */
   let player = null, deviceId = null;
@@ -2369,7 +2353,6 @@ res(`rgb(${p.map(v => Math.round(v * k)).join(',')})`);
     player.addListener('player_state_changed', s => {
       if (!s) return;
       const prevUri = st.uri;
-      st = { paused: s.paused, pos: s.position, at: performance.now(), uri: s.track_window.current_track.uri };
       document.dispatchEvent(new CustomEvent('hny:state', { detail: { paused: s.paused } }));
       if (st.uri !== prevUri) {
         const order = ADAPTER.getTracks();
@@ -2387,8 +2370,7 @@ res(`rgb(${p.map(v => Math.round(v * k)).join(',')})`);
   };
 
   window.HNY = window.HNY || {};
-  window.addEventListener('unhandledrejection', e => toast((e.reason && e.reason.message) || 'Erro no Spotify'));
-window.HNY.driver = {
+  window.HNY.driver = {
     async play(track, offsetMs = 0) {
       if (!deviceId) { toast('Player ainda conectando…'); return; }
       const order = ADAPTER.getTracks();
@@ -2407,6 +2389,160 @@ window.HNY.driver = {
     isPaused() { return st.paused; },
     ready() { return !!deviceId; }
   };
+
+  /* ================= busca, adicionar, remover, tela cheia ================= */
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  const toTrack = x => {
+    const imgs = (x.album && x.album.images) || [];
+    return {
+      id: x.id, uri: x.uri, name: x.name,
+      artists: (x.artists || []).map(a => a.name).join(', '),
+      dur: x.duration_ms, duration: x.duration_ms,
+      img: (imgs[1] || imgs[0] || {}).url || null, color: null
+    };
+  };
+
+  function writeErr(err) {
+    if (err.status === 403) {
+      store.del('hny_refresh'); token = null;
+      const b = $(CFG.connectBtnId);
+      if (b) { b.disabled = false; b.textContent = 'Conectar ao Spotify'; }
+      toast('Sem permissão: clique em Conectar de novo');
+    } else toast('Erro: ' + err.message);
+  }
+
+  async function searchTracks(q) {
+    const j = await api('/search?' + new URLSearchParams({ q, type: 'track', limit: 10 }));
+    return ((j.tracks && j.tracks.items) || []).filter(x => x && x.uri);
+  }
+
+  async function addTrack(x) {
+    if (!playlistId) throw new Error('Conecte ao Spotify');
+    await api(`/playlists/${playlistId}/${itemsPath}`, { method: 'POST', body: { uris: [x.uri] } });
+    const t = toTrack(x);
+    tracks = ADAPTER.getTracks().concat(t);
+    ADAPTER.setTracks(tracks);
+    paintColors([t]);
+  }
+
+  async function removeTrack(track) {
+    if (!playlistId) throw new Error('Conecte ao Spotify');
+    clearTimeout(syncTimer);
+    const path = `/playlists/${playlistId}/${itemsPath}`;
+    const del = key => api(path, { method: 'DELETE', body: { [key]: [{ uri: track.uri }] } });
+    try { await del(itemsPath === 'items' ? 'items' : 'tracks'); }
+    catch (e) { if (e.status === 400 && itemsPath === 'items') await del('tracks'); else throw e; }
+    const list = ADAPTER.getTracks().filter(t => t.uri !== track.uri);
+    tracks = list;
+    ADAPTER.setTracks(list);
+    scheduleSync(list);
+  }
+
+  document.addEventListener('hny:remove', async e => {
+    const t = e.detail && e.detail.track; if (!t) return;
+    if (!confirm('Remover "' + t.name + '" da playlist?')) return;
+    try { await removeTrack(t); toast('Removida da playlist'); } catch (err) { writeErr(err); }
+  });
+
+  function buildTools() {
+    if ($('hny-tools')) return;
+    const host = $('hny') || document.body;
+    if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
+
+    const css = document.createElement('style');
+    css.textContent = `
+#hny-tools{position:absolute;top:104px;left:16px;z-index:50;font:600 13px system-ui;color:#14161a}
+#hny-tools .ht-bar{display:flex;gap:8px}
+#hny-tools button{border:0;border-radius:12px;padding:8px 14px;background:#14161a;color:#fff;font:600 13px system-ui;cursor:pointer}
+#hny-tools .ht-panel{margin-top:8px;width:min(380px,calc(100vw - 32px));background:#fff;color:#14161a;border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.25);padding:10px}
+#hny-tools .ht-panel[hidden]{display:none}
+#hny-q{width:100%;box-sizing:border-box;border:1px solid #d5d8de;border-radius:10px;padding:9px 12px;font:500 14px system-ui;color:#14161a;background:#fff}
+#hny-res{max-height:50vh;overflow:auto;margin-top:8px}
+.ht-row{display:flex;align-items:center;gap:10px;padding:6px;border-radius:10px}
+.ht-row:hover{background:#f1f2f5}
+.ht-row img,.ht-row i{width:40px;height:40px;border-radius:6px;background:#dde0e6;flex:none;object-fit:cover}
+.ht-row div{flex:1;min-width:0}
+.ht-row b,.ht-row small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ht-row small{font-weight:500;color:#6b7280}
+#hny-tools .ht-row button{width:32px;height:32px;padding:0;font-size:18px;border-radius:50%;flex:none}
+#hny-tools .ht-row button:disabled{background:#c9ccd3;cursor:default}
+.ht-msg{padding:10px;color:#6b7280;font-weight:500}
+.hny-rm{position:absolute;top:4px;right:4px;width:22px;height:22px;padding:0;border:0;border-radius:50%;background:rgba(0,0,0,.7);color:#fff;font:700 15px/1 system-ui;cursor:pointer;opacity:0;transition:opacity .15s;z-index:6;display:grid;place-items:center}
+.hny-blk:hover .hny-rm{opacity:1}
+@media (hover:none){.hny-rm{opacity:.9}}`;
+    document.head.appendChild(css);
+
+    const box = document.createElement('div');
+    box.id = 'hny-tools';
+    box.innerHTML = `<div class="ht-bar"><button type="button" id="hny-search-btn">Buscar</button><button type="button" id="hny-fs-btn">Tela cheia</button></div>
+<div class="ht-panel" id="hny-panel" hidden><input id="hny-q" type="search" placeholder="Buscar música ou artista…" autocomplete="off"><div id="hny-res"></div></div>`;
+    host.appendChild(box);
+
+    /* busca */
+    const q = $('hny-q'), res = $('hny-res');
+    let timer, seq = 0;
+    const msg = t => { res.innerHTML = `<div class="ht-msg">${t}</div>`; };
+    $('hny-search-btn').onclick = () => {
+      const p = $('hny-panel'); p.hidden = !p.hidden;
+      if (!p.hidden) q.focus();
+    };
+    q.addEventListener('input', () => {
+      clearTimeout(timer);
+      const v = q.value.trim();
+      if (v.length < 2) { res.innerHTML = ''; return; }
+      timer = setTimeout(async () => {
+        const my = ++seq; msg('Buscando…');
+        try {
+          const items = await searchTracks(v);
+          if (my !== seq) return;
+          if (!items.length) return msg('Nada encontrado');
+          const have = new Set(ADAPTER.getTracks().map(t => t.uri));
+          res.innerHTML = items.map((x, i) => {
+            const imgs = (x.album && x.album.images) || [];
+            const im = (imgs[imgs.length - 1] || {}).url;
+            return `<div class="ht-row">${im ? `<img src="${im}" alt="">` : '<i></i>'}<div><b>${esc(x.name)}</b><small>${esc((x.artists || []).map(a => a.name).join(', '))}</small></div><button type="button" data-i="${i}" ${have.has(x.uri) ? 'disabled' : ''}>${have.has(x.uri) ? '✓' : '+'}</button></div>`;
+          }).join('');
+          res.querySelectorAll('button').forEach(btn => btn.onclick = async () => {
+            btn.disabled = true; btn.textContent = '…';
+            try { await addTrack(items[+btn.dataset.i]); btn.textContent = '✓'; toast('Adicionada à playlist'); }
+            catch (err) { btn.disabled = false; btn.textContent = '+'; writeErr(err); }
+          });
+        } catch (err) { if (my === seq) msg(esc(err.message)); }
+      }, 350);
+    });
+
+    /* tela cheia */
+    const fsBtn = $('hny-fs-btn');
+    const canFs = host.requestFullscreen || host.webkitRequestFullscreen;
+    if (!canFs || host === document.body) { fsBtn.style.display = 'none'; return; }
+    const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
+    const bgOf = () => {
+      for (let n = host; n; n = n.parentElement) {
+        const c = getComputedStyle(n).backgroundColor;
+        if (c && c !== 'transparent' && !/,\s*0\)$/.test(c)) return c;
+      }
+      return '#fff';
+    };
+    let fsBg = '#fff', saved = {};
+    fsBtn.onclick = () => {
+      if (fsEl()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+      else { fsBg = bgOf(); (host.requestFullscreen || host.webkitRequestFullscreen).call(host); }
+    };
+    const onFs = () => {
+      if (fsEl() === host) {
+        saved = { p: host.style.paddingTop, b: host.style.background, o: host.style.overflow };
+        host.style.paddingTop = '0px'; host.style.background = fsBg; host.style.overflow = 'auto';
+        box.style.top = '16px'; fsBtn.textContent = 'Sair da tela cheia';
+      } else {
+        host.style.paddingTop = saved.p || ''; host.style.background = saved.b || ''; host.style.overflow = saved.o || '';
+        box.style.top = ''; fsBtn.textContent = 'Tela cheia';
+      }
+      window.dispatchEvent(new Event('resize'));
+    };
+    document.addEventListener('fullscreenchange', onFs);
+    document.addEventListener('webkitfullscreenchange', onFs);
+  }
 
   /* ================= botão e arranque ================= */
   function connected() {
@@ -2428,12 +2564,13 @@ window.HNY.driver = {
 
   async function boot() {
     ensureButton();
+    buildTools();
     const code = new URLSearchParams(location.search).get('code');
     try {
       if (code) {
         await tokenReq({ grant_type: 'authorization_code', code, redirect_uri: CFG.redirect, code_verifier: store.get('hny_verifier') });
         history.replaceState({}, '', CFG.redirect);
-        document.getElementById('happy-new-year').scrollIntoView();
+        if (window.HNY && HNY.open) HNY.open();
       } else if (store.get('hny_refresh')) {
         await getToken();
       } else return;
