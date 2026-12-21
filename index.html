@@ -2975,5 +2975,398 @@ if (fsB && connB) connB.after(fsB);
   else boot();
 })();
 </script>
+<style id="hf-css">
+/* ===== aba retrátil ===== */
+.hf-fold{flex:none;display:flex;align-items:center;gap:12px;margin:10px 28px 0;height:42px;padding:0 16px;border:1px solid #e8eaee;border-radius:12px;background:#fff;color:#14161a;font:600 13px system-ui,sans-serif;cursor:pointer;text-align:left;transition:transform .18s,box-shadow .18s,background .18s,border-color .18s}
+.hf-fold:hover{background:#f5f6f8;border-color:#d3d6dd;transform:translateY(-1px);box-shadow:0 8px 20px rgba(20,22,26,.08)}
+.hf-fold:active{transform:scale(.98);box-shadow:none}
+.hf-fold-t{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#4f46e5;white-space:nowrap}
+.hf-fold-s{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;transition:opacity .25s}
+.hf-fold.hf-shut .hf-fold-s{opacity:1}
+.hf-fold-c{flex:none;transition:transform .3s}
+.hf-fold.hf-shut .hf-fold-c{transform:rotate(-90deg)}
+.hny-cards.hf-collapsible{flex:none;max-height:420px;transition:max-height .35s cubic-bezier(.2,.9,.3,1),opacity .25s,padding .35s}
+.hny-cards.hf-closed{max-height:0;opacity:0;padding-top:0;padding-bottom:0;overflow:hidden;pointer-events:none}
+
+/* ===== painel Amigos ===== */
+.hf-ov{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(20,22,26,.45);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s;animation:none!important;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#14161a;box-sizing:border-box}
+.hf-ov *{box-sizing:border-box}
+.hf-ov.on{opacity:1;visibility:visible}
+.hf-sheet{width:min(880px,100%);height:min(760px,calc(100vh - 40px));display:flex;flex-direction:column;background:#fff;border-radius:24px;box-shadow:0 30px 80px rgba(0,0,0,.35);overflow:hidden;transform:translateY(14px) scale(.96);transition:transform .3s cubic-bezier(.2,.9,.3,1.25)}
+.hf-ov.on .hf-sheet{transform:none}
+.hf-h{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:20px 24px 8px}
+.hf-h b{font-size:20px;letter-spacing:-.01em}
+.hf-h small{display:block;margin-top:2px;font-size:12px;color:#7b828e}
+.hf-x{width:38px;height:38px;border:1px solid #e8eaee;border-radius:12px;background:#fff;font-size:20px;line-height:1;cursor:pointer;display:grid;place-items:center;padding:0;transition:transform .2s,background .2s}
+.hf-x:hover{background:#fdecec;color:#e11d48;transform:rotate(90deg)}
+.hf-tabs{display:flex;align-items:center;gap:6px;padding:8px 24px;border-bottom:1px solid #e8eaee}
+.hf-tabs button{border:0;border-radius:10px;padding:8px 14px;background:#f1f2f5;color:#14161a;font:600 13px system-ui;cursor:pointer;transition:transform .15s,background .15s}
+.hf-tabs button:hover{background:#e6e8ee}.hf-tabs button:active{transform:scale(.94)}
+.hf-tabs button.on{background:#14161a;color:#fff}
+.hf-tabs .hf-sp{flex:1}
+.hf-msg{min-height:0;padding:0 24px;font-size:13px;color:#7b828e;overflow:hidden;max-height:0;transition:max-height .2s,padding .2s}
+.hf-msg.show{max-height:60px;padding:8px 24px}
+.hf-msg.err{color:#e11d48}
+.hf-b{flex:1;min-height:0;overflow:auto;padding:16px 24px 24px}
+.hf-busy .hf-b{opacity:.6;pointer-events:none}
+.hf-add{display:flex;gap:8px;margin-bottom:14px}
+.hf-add input,.hf-man{flex:1;min-width:0;height:42px;border:1px solid #e8eaee;border-radius:12px;padding:0 14px;font:500 14px system-ui;color:#14161a;background:#fff;outline:none;transition:border-color .2s,box-shadow .2s}
+.hf-add input:focus,.hf-man:focus{border-color:#4f46e5;box-shadow:0 0 0 3px #eef0ff}
+.hf-btn{height:42px;padding:0 16px;border:1px solid #e8eaee;border-radius:12px;background:#fff;color:#14161a;font:600 13px system-ui;cursor:pointer;white-space:nowrap;transition:transform .18s,box-shadow .18s,background .18s}
+.hf-btn:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(20,22,26,.12);background:#f5f6f8}
+.hf-btn:active{transform:scale(.95);box-shadow:none}
+.hf-btn.dark{background:#14161a;color:#fff;border-color:#14161a}.hf-btn.dark:hover{background:#2b2f38}
+.hf-empty{text-align:center;color:#7b828e;padding:40px 10px;font-size:14px}
+.hf-hint{margin:0 0 12px;font-size:13px;color:#7b828e;line-height:1.5}
+.hf-dim{color:#7b828e;font-size:13px}
+.hf-chip{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;background:#eef0ff;color:#4f46e5;font-size:12px;font-weight:600;margin:0 6px 6px 0}
+.hf-chip b{font-weight:800}
+.hf-chip.warn{background:#fff6e5;color:#d97706}
+.hf-chip.fr{background:#e9f8ef;color:#16a34a}
+.hf-fc{border:1px solid #e8eaee;border-radius:18px;padding:16px;margin-bottom:14px;animation:hf-up .35s both}
+.hf-fc-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.hf-fc-h b{font-size:17px}
+.hf-fc-h small{display:block;font-size:12px;color:#7b828e;margin-top:2px}
+.hf-pl{display:flex;align-items:center;gap:10px;padding:6px;border-radius:12px;transition:background .15s}
+.hf-pl:hover{background:#f5f6f8}
+.hf-pl img,.hf-pl i{width:38px;height:38px;border-radius:8px;background:#dde0e6;object-fit:cover;flex:none}
+.hf-pl div{flex:1;min-width:0}
+.hf-pl b,.hf-pl small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hf-pl small{font-size:12px;color:#7b828e}
+.hf-ib{height:32px;min-width:32px;padding:0 8px;border:1px solid #e8eaee;border-radius:10px;background:#fff;color:#14161a;font:600 13px system-ui;cursor:pointer;transition:transform .15s,background .15s}
+.hf-ib:hover{background:#f1f2f5;transform:translateY(-1px)}.hf-ib:active{transform:scale(.92)}
+.hf-ib.hot{background:#e11d48;border-color:#e11d48;color:#fff}
+.hf-fc .hf-add{margin:10px 0 0}
+.hf-au{display:grid;grid-template-columns:1.1fr 1.4fr 1.2fr;gap:10px;align-items:center;padding:10px 4px;border-bottom:1px solid #e8eaee}
+.hf-au-i b,.hf-au-i small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hf-au-i small{font-size:12px;color:#7b828e;margin-top:2px}
+.hf-au-g{display:flex;flex-wrap:wrap}.hf-au-g .hf-chip{margin-bottom:0}
+.hf-g{border:1px solid #e8eaee;border-radius:16px;margin-bottom:10px;overflow:hidden}
+.hf-g summary{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;padding:12px 16px;cursor:pointer;list-style:none;transition:background .15s}
+.hf-g summary::-webkit-details-marker{display:none}
+.hf-g summary:hover{background:#f5f6f8}
+.hf-g summary b{font-size:15px}
+.hf-g summary em{font-style:normal;font-size:12px;color:#7b828e}
+.hf-g .hf-fr{margin-left:auto}.hf-g .hf-fr .hf-chip{margin:0 0 0 6px}
+.hf-g.warn summary b{color:#d97706}
+.hf-g ul{margin:0;padding:4px 16px 12px;list-style:none;border-top:1px solid #e8eaee}
+.hf-g li{display:flex;justify-content:space-between;gap:12px;padding:6px 0;font-size:14px}
+.hf-g li small{color:#7b828e;font-size:12px;text-align:right}
+@keyframes hf-up{from{opacity:0;transform:translateY(10px)}}
+@media(max-width:640px){.hf-au{grid-template-columns:1fr}.hf-add{flex-wrap:wrap}.hf-add .hf-btn{flex:1}}
+</style>
+
+<script id="hf-js">
+(() => {
+  'use strict';
+  const CLIENT_ID = '76fb9e7accbf43e48bc3f0f309f2010e';
+  const KEY = 'hny_friends_v1';
+  const $ = (s, r = document) => r.querySelector(s);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const uid = () => Math.random().toString(36).slice(2, 9);
+  const cap = s => s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const host = () => document.getElementById('hny') || document.body;
+
+  /* ================= dados ================= */
+  /* friends:[{id,name,pl:[{id,name,img,t:[{n,a:[artistId]}]}]}] · artists:{id:{n,g:[]|null}} · manual:{artistId:[gêneros]} */
+  let D = { friends: [], artists: {}, manual: {} };
+  try { const r = localStorage.getItem(KEY); if (r) D = Object.assign(D, JSON.parse(r)); } catch (e) {}
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(D)); } catch (e) { msg('Não consegui salvar (armazenamento cheio).', 1); } };
+
+  const aGen = id => { const m = D.manual[id]; if (m && m.length) return m; const a = D.artists[id]; return (a && a.g) || []; };
+  const tGen = t => { const s = new Set(); t.a.forEach(id => aGen(id).forEach(g => s.add(g))); return [...s]; };
+
+  function stats() {
+    const gen = {}, aut = {};
+    D.friends.forEach(f => f.pl.forEach(p => p.t.forEach(t => {
+      const gs = tGen(t), keys = gs.length ? gs : ['(sem gênero)'];
+      keys.forEach(g => {
+        const o = gen[g] || (gen[g] = { n: 0, f: {}, tr: [] });
+        o.n++; o.f[f.id] = (o.f[f.id] || 0) + 1; o.tr.push({ n: t.n, a: t.a, f: f.id });
+      });
+      t.a.forEach(id => { const o = aut[id] || (aut[id] = { n: 0, f: {} }); o.n++; o.f[f.id] = (o.f[f.id] || 0) + 1; });
+    })));
+    return { gen, aut };
+  }
+
+  /* ================= Spotify (token próprio, mesma sessão) ================= */
+  let tok = null, exp = 0;
+  async function token() {
+    if (tok && Date.now() < exp) return tok;
+    let rt = null; try { rt = localStorage.getItem('hny_refresh'); } catch (e) {}
+    if (!rt) throw new Error('Conecte ao Spotify primeiro (botão no topo).');
+    const r = await fetch('https://accounts.spotify.com/api/token', {
+      method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ client_id: CLIENT_ID, grant_type: 'refresh_token', refresh_token: rt })
+    });
+    const j = await r.json();
+    if (!j.access_token) throw new Error('Sessão do Spotify expirou: clique em Conectar de novo.');
+    tok = j.access_token; exp = Date.now() + (j.expires_in - 60) * 1000;
+    if (j.refresh_token) { try { localStorage.setItem('hny_refresh', j.refresh_token); } catch (e) {} }
+    return tok;
+  }
+  async function api(path) {
+    const url = path.startsWith('http') ? path : 'https://api.spotify.com/v1' + path;
+    for (let n = 0; n < 3; n++) {
+      const r = await fetch(url, { headers: { Authorization: 'Bearer ' + await token() } });
+      if (r.status === 429) { await sleep((+r.headers.get('Retry-After') || 1) * 1000); continue; }
+      const t = await r.text(); const j = t ? JSON.parse(t) : null;
+      if (!r.ok) { const e = new Error((j && j.error && j.error.message) || 'Erro ' + r.status); e.status = r.status; throw e; }
+      return j;
+    }
+    throw new Error('Spotify ocupado, tente de novo em instantes.');
+  }
+
+  const plId = s => {
+    s = String(s).trim();
+    const m = s.match(/playlist[\/:]([A-Za-z0-9]{10,})/i) || s.match(/^([A-Za-z0-9]{22})$/);
+    return m ? m[1] : null;
+  };
+
+  async function firstPage(id) {
+    try { return await api(`/playlists/${id}/items?limit=100`); }
+    catch (e1) {
+      try { return await api(`/playlists/${id}/tracks?limit=100`); }
+      catch (e2) {
+        const s = e2.status || e1.status;
+        if (s === 403) throw new Error('O Spotify bloqueou a leitura das músicas desta playlist (403).');
+        if (s === 404) throw new Error('Playlist não encontrada (ou é privada).');
+        throw e2;
+      }
+    }
+  }
+
+  async function readPlaylist(id) {
+    let meta = {}; try { meta = await api('/playlists/' + id); } catch (e) {}
+    const t = [];
+    let page = await firstPage(id);
+    while (page) {
+      (page.items || []).forEach(it => {
+        const x = it && (it.item || it.track);
+        if (!x || !x.name || x.type === 'episode' || x.is_local) return;
+        const ar = (x.artists || []).filter(a => a && a.id);
+        ar.forEach(a => { if (!D.artists[a.id]) D.artists[a.id] = { n: a.name, g: null }; });
+        t.push({ n: x.name, a: ar.map(a => a.id) });
+      });
+      msg(`Lendo playlist… ${t.length} músicas`);
+      page = page.next ? await api(page.next) : null;
+    }
+    const imgs = meta.images || [];
+    return { id, name: meta.name || 'Playlist', img: (imgs[imgs.length - 1] || {}).url || null, t };
+  }
+
+  async function fillGenres() {
+    const need = Object.keys(D.artists).filter(k => D.artists[k].g === null);
+    for (let i = 0; i < need.length; i += 50) {
+      const c = need.slice(i, i + 50);
+      msg(`Buscando gêneros dos autores… ${Math.min(i + 50, need.length)}/${need.length}`);
+      try {
+        const j = await api('/artists?ids=' + c.join(','));
+        (j.artists || []).forEach(a => { if (a && D.artists[a.id]) D.artists[a.id].g = (a.genres || []).map(x => String(x).toLowerCase()); });
+      } catch (e) {
+        for (let k = 0; k < c.length; k += 5)
+          await Promise.all(c.slice(k, k + 5).map(async id => {
+            try { const a = await api('/artists/' + id); D.artists[id].g = (a.genres || []).map(x => String(x).toLowerCase()); } catch (_) {}
+          }));
+      }
+    }
+  }
+
+  async function loadInto(fid, id) {
+    const f = D.friends.find(x => x.id === fid); if (!f) return;
+    msg('Lendo playlist…');
+    const p = await readPlaylist(id);
+    const i = f.pl.findIndex(x => x.id === id);
+    if (i >= 0) f.pl[i] = p; else f.pl.push(p);
+    save();
+    await fillGenres();
+    save(); render();
+    const miss = new Set(); p.t.forEach(t => t.a.forEach(a => { if (!aGen(a).length) miss.add(a); }));
+    msg(`“${p.name}”: ${p.t.length} músicas.` + (miss.size ? ` ${miss.size} autor(es) sem gênero: preencha na aba Autores.` : ''));
+  }
+
+  /* ================= painel ================= */
+  let ov = null, tab = 'amigos', aq = '', busy = false, mt;
+
+  function msg(t, err) {
+    if (!ov) return;
+    const m = $('#hf-msg', ov); if (!m) return;
+    m.textContent = t || ''; m.classList.toggle('show', !!t); m.classList.toggle('err', !!err);
+    clearTimeout(mt); if (t && err) mt = setTimeout(() => m.classList.remove('show'), 7000);
+  }
+
+  function build() {
+    if (ov) return;
+    ov = document.createElement('div'); ov.className = 'hf-ov';
+    ov.innerHTML = `<div class="hf-sheet" role="dialog" aria-modal="true" aria-label="Amigos e gêneros">
+<div class="hf-h"><div><b>Amigos &amp; gêneros</b><small>Playlist → autores → gênero → amigo</small></div><button type="button" class="hf-x" data-act="close" aria-label="Fechar">×</button></div>
+<div class="hf-tabs"><button type="button" data-act="tab" data-tab="amigos">Amigos</button><button type="button" data-act="tab" data-tab="autores">Autores</button><button type="button" data-act="tab" data-tab="generos">Gêneros</button><span class="hf-sp"></span><button type="button" data-act="regen" title="Buscar de novo os gêneros no Spotify">↻ Gêneros</button></div>
+<div class="hf-msg" id="hf-msg"></div>
+<div class="hf-b" id="hf-body"></div></div>`;
+    host().appendChild(ov);
+
+    ov.addEventListener('click', async e => {
+      if (e.target === ov) return close();
+      const b = e.target.closest('[data-act]'); if (!b) return;
+      const a = b.dataset.act, fid = b.dataset.f, pid = b.dataset.p;
+      if (a === 'close') close();
+      else if (a === 'tab') { tab = b.dataset.tab; render(); }
+      else if (a === 'addf') addFriend();
+      else if (a === 'addpl') run(() => addPl(fid));
+      else if (a === 'refpl') run(() => loadInto(fid, pid));
+      else if (a === 'regen') run(regen);
+      else if (a === 'rmf') { if (arm(b, 'Excluir?')) { D.friends = D.friends.filter(f => f.id !== fid); save(); render(); } }
+      else if (a === 'rmpl') { if (arm(b, 'Remover?')) { const f = D.friends.find(x => x.id === fid); if (f) f.pl = f.pl.filter(p => p.id !== pid); save(); render(); } }
+    });
+    ov.addEventListener('keydown', e => {
+      if (e.key !== 'Enter') return;
+      if (e.target.id === 'hf-fn') addFriend();
+      else if (e.target.dataset && e.target.dataset.plIn) run(() => addPl(e.target.dataset.plIn));
+      else if (e.target.dataset && e.target.dataset.man) e.target.blur();
+    });
+    ov.addEventListener('change', e => {
+      const id = e.target.dataset && e.target.dataset.man; if (!id) return;
+      const arr = e.target.value.split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
+      if (arr.length) D.manual[id] = arr; else delete D.manual[id];
+      save(); render();
+    });
+    ov.addEventListener('input', e => {
+      if (e.target.id !== 'hf-q') return;
+      aq = e.target.value; const l = $('#hf-alist', ov); if (l) l.innerHTML = authorRows(stats());
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && ov.classList.contains('on') && !host().querySelector('.hny-cf')) close();
+    });
+  }
+
+  function arm(b, txt) {
+    if (b.dataset.armed) return true;
+    b.dataset.armed = 1; const o = b.textContent; b.textContent = txt; b.classList.add('hot');
+    setTimeout(() => { if (b.isConnected) { delete b.dataset.armed; b.textContent = o; b.classList.remove('hot'); } }, 3000);
+    return false;
+  }
+  async function run(fn) {
+    if (busy) return msg('Aguarde a leitura atual terminar…', 1);
+    busy = true; ov.classList.add('hf-busy');
+    try { await fn(); } catch (e) { msg(e.message, 1); }
+    finally { busy = false; ov.classList.remove('hf-busy'); }
+  }
+
+  function addFriend() {
+    const i = $('#hf-fn', ov), n = i ? i.value.trim() : '';
+    if (!n) return msg('Digite o nome do amigo.', 1);
+    if (D.friends.some(f => f.name.toLowerCase() === n.toLowerCase())) return msg('Esse amigo já existe.', 1);
+    const f = { id: uid(), name: n, pl: [] };
+    D.friends.push(f); save(); render();
+    msg(`${n} adicionado. Cole agora o link de uma playlist dele.`);
+    setTimeout(() => { const x = $(`[data-pl-in="${f.id}"]`, ov); if (x) x.focus(); }, 60);
+  }
+  async function addPl(fid) {
+    const inp = $(`[data-pl-in="${fid}"]`, ov), id = plId(inp ? inp.value : '');
+    if (!id) return msg('Link inválido. Use o link da playlist (open.spotify.com/playlist/…).', 1);
+    const f = D.friends.find(x => x.id === fid);
+    if (f && f.pl.some(p => p.id === id)) return msg('Essa playlist já está neste amigo.', 1);
+    await loadInto(fid, id);
+  }
+  async function regen() {
+    Object.keys(D.artists).forEach(k => { D.artists[k].g = null; });
+    await fillGenres(); save(); render(); msg('Gêneros atualizados.');
+  }
+
+  /* ---------- telas ---------- */
+  function render() {
+    if (!ov) return;
+    const S = stats(), body = $('#hf-body', ov), top = body.scrollTop;
+    ov.querySelectorAll('.hf-tabs [data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+    body.innerHTML = tab === 'amigos' ? viewFriends(S) : tab === 'autores' ? viewAuthors(S) : viewGenres(S);
+    body.scrollTop = top;
+  }
+
+  function viewFriends(S) {
+    let h = `<div class="hf-add"><input id="hf-fn" placeholder="Nome do amigo" maxlength="40" autocomplete="off"><button type="button" class="hf-btn dark" data-act="addf">Adicionar amigo</button></div>`;
+    if (!D.friends.length) return h + '<div class="hf-empty">Nenhum amigo ainda. Adicione um nome e depois cole os links das playlists dele.</div>';
+    D.friends.forEach(f => {
+      const total = f.pl.reduce((n, p) => n + p.t.length, 0);
+      const chips = Object.entries(S.gen).filter(([, o]) => o.f[f.id]).sort((a, b) => b[1].f[f.id] - a[1].f[f.id]).slice(0, 8)
+        .map(([g, o]) => `<span class="hf-chip${g[0] === '(' ? ' warn' : ''}">${esc(cap(g))} <b>${o.f[f.id]}</b></span>`).join('') || '<span class="hf-dim">Sem playlists ainda</span>';
+      const aus = Object.entries(S.aut).filter(([, o]) => o.f[f.id]).sort((a, b) => b[1].f[f.id] - a[1].f[f.id]).slice(0, 5)
+        .map(([id, o]) => `${esc((D.artists[id] || {}).n || '')} (${o.f[f.id]})`).join(', ');
+      h += `<div class="hf-fc"><div class="hf-fc-h"><div><b>${esc(f.name)}</b><small>${f.pl.length} playlist${f.pl.length === 1 ? '' : 's'} · ${total} músicas</small></div><button type="button" class="hf-ib" data-act="rmf" data-f="${f.id}">Excluir</button></div>
+<div>${chips}</div>${aus ? `<div class="hf-dim" style="margin:2px 0 8px">Autores mais frequentes: ${aus}</div>` : ''}
+${f.pl.map(p => `<div class="hf-pl">${p.img ? `<img src="${esc(p.img)}" alt="">` : '<i></i>'}<div><b>${esc(p.name)}</b><small>${p.t.length} músicas</small></div><button type="button" class="hf-ib" data-act="refpl" data-f="${f.id}" data-p="${p.id}" title="Reler a playlist">↻</button><button type="button" class="hf-ib" data-act="rmpl" data-f="${f.id}" data-p="${p.id}">Remover</button></div>`).join('')}
+<div class="hf-add"><input data-pl-in="${f.id}" placeholder="Cole o link da playlist" autocomplete="off"><button type="button" class="hf-btn" data-act="addpl" data-f="${f.id}">Adicionar playlist</button></div></div>`;
+    });
+    return h;
+  }
+
+  function authorRows(S) {
+    const q = aq.trim().toLowerCase();
+    const rows = Object.entries(S.aut).map(([id, o]) => ({ id, o, a: D.artists[id] || { n: id } })).filter(r => !q || String(r.a.n).toLowerCase().includes(q));
+    rows.sort((x, y) => (aGen(x.id).length ? 1 : 0) - (aGen(y.id).length ? 1 : 0) || y.o.n - x.o.n);
+    if (!rows.length) return '<div class="hf-empty">Nenhum autor encontrado.</div>';
+    return rows.slice(0, 300).map(r => {
+      const gs = aGen(r.id), man = D.manual[r.id] || [];
+      const fr = Object.keys(r.o.f).map(fid => (D.friends.find(f => f.id === fid) || {}).name).filter(Boolean).join(', ');
+      return `<div class="hf-au"><div class="hf-au-i"><b>${esc(r.a.n)}</b><small>${r.o.n} música${r.o.n > 1 ? 's' : ''} · ${esc(fr)}</small></div>
+<div class="hf-au-g">${gs.length ? gs.map(g => `<span class="hf-chip">${esc(cap(g))}</span>`).join('') : '<span class="hf-chip warn">Sem gênero</span>'}</div>
+<input class="hf-man" data-man="${r.id}" value="${esc(man.join(', '))}" placeholder="Definir gêneros (ex.: pagode, samba)"></div>`;
+    }).join('');
+  }
+  function viewAuthors(S) {
+    return `<p class="hf-hint">Os gêneros vêm do Spotify. Se um autor estiver sem gênero ou errado, escreva o seu (separe por vírgula) e aperte Enter: as músicas dele passam a seguir o que você definiu. Quem está sem gênero aparece primeiro.</p>
+<div class="hf-add"><input id="hf-q" placeholder="Buscar autor…" value="${esc(aq)}" autocomplete="off"></div><div id="hf-alist">${authorRows(S)}</div>`;
+  }
+
+  function viewGenres(S) {
+    const ents = Object.entries(S.gen).sort((a, b) => ((a[0][0] === '(') - (b[0][0] === '(')) || b[1].n - a[1].n);
+    if (!ents.length) return '<div class="hf-empty">Adicione playlists de amigos para ver os gêneros.</div>';
+    return ents.map(([g, o]) => {
+      const fr = Object.entries(o.f).map(([fid, n]) => { const f = D.friends.find(x => x.id === fid); return f ? `<span class="hf-chip fr">${esc(f.name)} <b>${n}</b></span>` : ''; }).join('');
+      const lis = o.tr.slice(0, 80).map(t => { const f = D.friends.find(x => x.id === t.f); return `<li><span>${esc(t.n)}</span><small>${esc(t.a.map(id => (D.artists[id] || {}).n || '').join(', '))} · ${esc(f ? f.name : '')}</small></li>`; }).join('');
+      return `<details class="hf-g${g[0] === '(' ? ' warn' : ''}"><summary><b>${esc(cap(g))}</b><em>${o.n} música${o.n > 1 ? 's' : ''}</em><span class="hf-fr">${fr}</span></summary><ul>${lis}${o.n > 80 ? `<li class="hf-dim">+ ${o.n - 80} músicas</li>` : ''}</ul></details>`;
+    }).join('');
+  }
+
+  function open() { build(); if (ov.parentNode !== host()) host().appendChild(ov); render(); requestAnimationFrame(() => ov.classList.add('on')); }
+  function close() { if (ov) ov.classList.remove('on'); }
+
+  /* ================= botão no topo ================= */
+  const act = $('.hny-actions');
+  const btn = document.createElement('button');
+  btn.type = 'button'; btn.id = 'hf-open'; btn.className = 'hny-btn'; btn.textContent = 'Amigos';
+  if (act) act.prepend(btn); else { btn.style.cssText = 'position:fixed;top:16px;left:16px;z-index:9999'; document.body.appendChild(btn); }
+  btn.onclick = open;
+
+  /* ================= aba retrátil ================= */
+  (function fold() {
+    const cards = $('.hny-cards'); if (!cards || $('.hf-fold')) return;
+    const bar = document.createElement('button');
+    bar.type = 'button'; bar.className = 'hf-fold'; bar.setAttribute('aria-expanded', 'true');
+    bar.innerHTML = '<span class="hf-fold-t">Configurar a festa</span><span class="hf-fold-s"></span><svg class="hf-fold-c" viewBox="0 0 12 12" width="12" height="12"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+    cards.before(bar); cards.classList.add('hf-collapsible');
+    const sum = () => {
+      const v = [...cards.querySelectorAll('[data-val]')].map(e => e.textContent.trim());
+      $('.hf-fold-s', bar).textContent = v.length >= 3 ? `${v[0]} · ${v[1]} → ${v[2]}` : v.join(' · ');
+    };
+    sum(); new MutationObserver(sum).observe(cards, { childList: true, characterData: true, subtree: true });
+    const set = openIt => {
+      cards.classList.toggle('hf-closed', !openIt); bar.classList.toggle('hf-shut', !openIt);
+      bar.setAttribute('aria-expanded', openIt ? 'true' : 'false');
+      try { localStorage.setItem('hf_fold', openIt ? '1' : '0'); } catch (e) {}
+    };
+    bar.onclick = () => set(cards.classList.contains('hf-closed'));
+    let st = '1'; try { st = localStorage.getItem('hf_fold') || '1'; } catch (e) {}
+    set(st !== '0');
+  })();
+
+  /* ================= API para usos futuros ================= */
+  window.HNYF = {
+    open, close,
+    data: () => D,
+    genresOfTrack: artistIds => tGen({ a: artistIds || [] })
+  };
+})();
+</script>
 </body>
 </html>
