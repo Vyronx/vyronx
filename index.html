@@ -1904,7 +1904,7 @@
       pd = dn;
     }
     S.tracks.forEach((t, i) => {
-      h += `<article class="hny-blk${i === S.cur ? ' on' : ''}" data-i="${i}" style="--s:${acc};--d:${durMin(t)};--c:${color(t)}"><div class="hny-cover" style="${coverCss(t)}"></div><div class="hny-meta"><b>${esc(t.name)}</b><div class="hny-code">${bars(t, i)}</div></div><div class="hny-prog"></div><button class="hny-rm" type="button" data-rm="${i}" title="Remover da playlist">×</button></article>`;
+      h += `<article class="hny-blk${i === S.cur ? ' on' : ''}" data-i="${i}" style="--s:${acc};--d:${durMin(t)};--c:${color(t)}"><div class="hny-cover" style="${coverCss(t)}"></div><div class="hny-meta"><b>${esc(t.name)}</b><div class="hny-code">${bars(t, i)}</div></div><div class="hny-prog"></div><button class="hny-rm" type="button" data-rm="${i}" title="Remover da playlist" aria-label="Remover da playlist"><svg viewBox="0 0 10 10" width="10" height="10"><path d="M1.5 1.5l7 7M8.5 1.5l-7 7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg></button></article>`;
       acc += durMin(t);
     });
     if (end - total > 0.5) h += `<button class="hny-slot" data-slot style="--s:${total};--d:${end - total}"><span>+</span></button>`;
@@ -2593,7 +2593,7 @@ box.dataset.dev = '1';
 
     b.onclick = () => {
       p.hidden = !p.hidden;
-      if (!p.hidden) { const s = $('hny-panel'); if (s) s.hidden = true; refreshDevices(); }
+      if (!p.hidden) { const s = $('hny-panel'); if (s) s.hidden = true; placePanel(b, p); refreshDevices(); }
     };
     p.onclick = async e => {
       if (e.target.id === 'hny-dev-ref') return refreshDevices();
@@ -2691,11 +2691,87 @@ box.dataset.dev = '1';
     fire('hny:addDone', {});
   });
 
+    function hnyConfirm(text, t) {
+    return new Promise(resolve => {
+      const host = $('hny') || document.body;
+      const old = host.querySelector('.hny-cf'); if (old) old.remove();
+      if (!document.getElementById('hny-cf-css')) {
+        const s = document.createElement('style'); s.id = 'hny-cf-css';
+        s.textContent = `
+div.hny-cf{position:absolute;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(20,22,26,.45);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);animation:hny-cf-bg .2s ease both!important;animation-delay:0s!important;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+div.hny-cf.out{animation:hny-cf-bgo .18s ease forwards!important}
+.hny-cf-box{width:min(380px,100%);background:#fff;color:#14161a;border-radius:24px;padding:28px 24px 20px;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.35);animation:hny-cf-pop .32s cubic-bezier(.2,.9,.3,1.25) both}
+.hny-cf.out .hny-cf-box{animation:hny-cf-popo .18s ease forwards}
+.hny-cf-ic{width:56px;height:56px;margin:0 auto 14px;border-radius:50%;background:#fdecec;color:#e11d48;display:grid;place-items:center}
+.hny-cf-box h3{margin:0;font-size:18px;line-height:1.3;letter-spacing:-.01em}
+.hny-cf-box p{margin:8px 0 0;font-size:14px;color:#7b828e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hny-cf-act{display:flex;gap:10px;margin-top:22px}
+.hny-cf-act button{flex:1;height:44px;border-radius:12px;border:1px solid #e8eaee;background:#fff;color:#14161a;font:600 14px system-ui;cursor:pointer;transition:transform .18s,box-shadow .18s,background .18s}
+.hny-cf-act button:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(20,22,26,.12);background:#f5f6f8}
+.hny-cf-act button:active{transform:scale(.95);box-shadow:none}
+.hny-cf-act .hny-cf-yes{background:#e11d48;border-color:#e11d48;color:#fff}
+.hny-cf-act .hny-cf-yes:hover{background:#be123c}
+@keyframes hny-cf-bg{from{opacity:0}}
+@keyframes hny-cf-bgo{to{opacity:0}}
+@keyframes hny-cf-pop{from{opacity:0;transform:translateY(14px) scale(.9)}}
+@keyframes hny-cf-popo{to{opacity:0;transform:scale(.94)}}`;
+        document.head.appendChild(s);
+      }
+      const el = document.createElement('div');
+      el.className = 'hny-cf';
+      el.setAttribute('role', 'alertdialog');
+      el.setAttribute('aria-modal', 'true');
+      el.innerHTML = `<div class="hny-cf-box">
+<div class="hny-cf-ic"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/></svg></div>
+<h3>${esc(text)}</h3>
+<p>${esc((t && t.name) || '')}</p>
+<div class="hny-cf-act"><button type="button" class="hny-cf-no">Cancelar</button><button type="button" class="hny-cf-yes">Excluir</button></div></div>`;
+      let done = false;
+      const onKey = ev => { if (ev.key === 'Escape') { ev.stopPropagation(); end(false); } };
+      const end = v => {
+        if (done) return; done = true;
+        document.removeEventListener('keydown', onKey, true);
+        el.classList.add('out');
+        setTimeout(() => el.remove(), 180);
+        resolve(v);
+      };
+      el.addEventListener('click', ev => { if (ev.target === el) end(false); });
+      el.querySelector('.hny-cf-no').onclick = () => end(false);
+      el.querySelector('.hny-cf-yes').onclick = () => end(true);
+      document.addEventListener('keydown', onKey, true);
+      host.appendChild(el);
+      el.querySelector('.hny-cf-no').focus();
+    });
+  }
+
   document.addEventListener('hny:remove', async e => {
     const t = e.detail && e.detail.track; if (!t) return;
-    if (!confirm('Remover "' + t.name + '" da playlist?')) return;
+    if (!(await hnyConfirm('Você tem certeza que quer excluir essa música?', t))) return;
     try { await removeTrack(t); toast('Removida da playlist'); } catch (err) { writeErr(err); }
   });
+
+  const FS_IN = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
+  const FS_OUT = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>';
+
+  /* coloca o painel embaixo do botão e faz o zoom nascer dele */
+  function placePanel(btn, p) {
+    const box = $('hny-tools'); if (!box || !btn || !p) return;
+    const b = btn.getBoundingClientRect(), r = box.getBoundingClientRect();
+    const w = Math.min(380, innerWidth - 24);
+    const maxLeft = innerWidth - 12 - w - r.left;
+    const left = Math.max(12 - r.left, Math.min(b.left - r.left, maxLeft));
+    p.style.width = w + 'px';
+    p.style.left = left + 'px';
+    p.style.right = 'auto';
+    p.style.top = (b.bottom - r.top + 8) + 'px';
+    p.style.transformOrigin = (b.left + b.width / 2 - r.left - left) + 'px top';
+  }
+
+  /* clicar fora fecha os painéis */
+  document.addEventListener('click', e => {
+    if (e.target.closest('#hny-tools, #hny-search-btn, #hny-dev-btn')) return;
+    ['hny-panel', 'hny-dev-panel'].forEach(id => { const x = $(id); if (x) x.hidden = true; });
+  }, true);
 
   function buildTools() {
     if ($('hny-tools')) return;
@@ -2709,14 +2785,12 @@ box.dataset.dev = '1';
 .ht-bar button{transition:transform .18s,box-shadow .18s,background .18s,border-color .18s}
 .ht-bar button:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(20,22,26,.10);border-color:#d3d6dd;background:#f7f8fa}
 .ht-bar button:active{transform:scale(.95);box-shadow:none}
-.ht-panel:not([hidden]){animation:ht-pop .25s cubic-bezier(.2,.9,.3,1.25);transform-origin:top right}
-@keyframes ht-pop{from{opacity:0;transform:translateY(-8px) scale(.95)}}
 .ht-row{transition:background .15s,transform .15s}
 .ht-row:hover{transform:translateX(3px)}
 .ht-bar button{height:42px;padding:0 14px;border:1px solid #e8eaee;border-radius:12px;background:#fff;color:#14161a;font:600 13px system-ui;cursor:pointer}
 #hny-tools button{border:0;border-radius:12px;padding:8px 14px;background:#14161a;color:#fff;font:600 13px system-ui;cursor:pointer}
-#hny-tools .ht-panel{position:absolute;top:100%;right:28px;margin-top:0;width:min(380px,calc(100vw - 56px));background:#fff;color:#14161a;border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.25);padding:10px}
-#hny-tools .ht-panel[hidden]{display:none}
+#hny-tools .ht-panel{position:absolute;top:0;left:0;width:380px;max-width:calc(100vw - 24px);background:#fff;color:#14161a;border-radius:16px;box-shadow:0 20px 44px rgba(20,22,26,.18);padding:10px;transform-origin:top center;transition:opacity .2s,transform .28s cubic-bezier(.2,.9,.3,1.25),visibility .2s}
+#hny-tools .ht-panel[hidden]{display:block;opacity:0;visibility:hidden;transform:translateY(-8px) scale(.9);pointer-events:none}
 #hny-q{width:100%;box-sizing:border-box;border:1px solid #d5d8de;border-radius:10px;padding:9px 12px;font:500 14px system-ui;color:#14161a;background:#fff}
 #hny-res{max-height:50vh;overflow:auto;margin-top:8px}
 .ht-row{display:flex;align-items:center;gap:10px;padding:6px;border-radius:10px}
@@ -2731,26 +2805,29 @@ box.dataset.dev = '1';
 .ht-tabs{display:flex;gap:6px;margin-bottom:8px}
 #hny-tools .ht-tabs button{flex:1;background:#eef0f4;color:#14161a}
 #hny-tools .ht-tabs button.on{background:#14161a;color:#fff}
-.hny-rm{position:absolute;top:4px;right:4px;width:22px;height:22px;padding:0;border:0;border-radius:50%;background:rgba(0,0,0,.7);color:#fff;font:700 15px/1 system-ui;cursor:pointer;opacity:0;transition:opacity .15s;z-index:6;display:grid;place-items:center}
+.hny-rm{position:absolute;top:4px;right:4px;width:22px;height:22px;padding:0;border:0;border-radius:50%;background:rgba(0,0,0,.7);color:#fff;cursor:pointer;opacity:0;transition:opacity .15s,background .15s,transform .15s;z-index:6;display:grid;place-items:center}
+.hny-rm svg{display:block;pointer-events:none}.hny-rm:hover{background:#e11d48;transform:scale(1.12)}.hny-rm:active{transform:scale(.9)}
 .hny-blk:hover .hny-rm{opacity:1}
 @media (hover:none){.hny-rm{opacity:.9}}`;
     document.head.appendChild(css);
 
     const box = document.createElement('div');
     box.id = 'hny-tools';
-        box.innerHTML = `<div class="ht-bar"><button type="button" id="hny-search-btn">Buscar</button><button type="button" id="hny-dev-btn">Dispositivos</button><button type="button" id="hny-fs-btn">Tela cheia</button></div>
+        box.innerHTML = `<div class="ht-bar"><button type="button" id="hny-search-btn">Buscar</button><button type="button" id="hny-dev-btn">Dispositivos</button><button type="button" id="hny-fs-btn" class="hny-btn" title="Tela cheia" aria-label="Tela cheia" style="width:42px;padding:0;justify-content:center">${FS_IN}</button></div>
 <div class="ht-panel" id="hny-panel" hidden><div class="ht-tabs"><button type="button" id="ht-t-cat" class="on">Spotify</button><button type="button" id="ht-t-pl">Na playlist</button></div><input id="hny-q" type="search" placeholder="Buscar música ou artista…" autocomplete="off"><div id="hny-res"></div></div>
 <div class="ht-panel" id="hny-dev-panel" hidden><div id="hny-devs"></div></div>`;
     const hdr = host.querySelector('.hny-top'), act = host.querySelector('.hny-actions');
 if (hdr) hdr.after(box); else host.appendChild(box);
 if (act) act.prepend(box.querySelector('.ht-bar'));
+const fsB = box.querySelector('#hny-fs-btn'), connB = $(CFG.connectBtnId);
+if (fsB && connB) connB.after(fsB);
 
     /* busca */
     const q = $('hny-q'), res = $('hny-res');
     let timer, seq = 0;
     const msg = t => { res.innerHTML = `<div class="ht-msg">${t}</div>`; };
     $('hny-search-btn').onclick = () => {
-      const p = $('hny-panel'); p.hidden = !p.hidden;
+      const p = $('hny-panel'); p.hidden = !p.hidden; if (!p.hidden) placePanel($('hny-search-btn'), p);
       if (!p.hidden) q.focus();
     };
     q.addEventListener('input', () => {
@@ -2841,10 +2918,10 @@ if (act) act.prepend(box.querySelector('.ht-bar'));
       if (fsEl() === host) {
         saved = { p: host.style.paddingTop, b: host.style.background, o: host.style.overflow };
         host.style.paddingTop = '0px'; host.style.background = fsBg; host.style.overflow = 'auto';
-        fsBtn.textContent = 'Sair da tela cheia';
+        fsBtn.innerHTML = FS_OUT; fsBtn.title = 'Sair da tela cheia';
       } else {
         host.style.paddingTop = saved.p || ''; host.style.background = saved.b || ''; host.style.overflow = saved.o || '';
-        fsBtn.textContent = 'Tela cheia';
+        fsBtn.innerHTML = FS_IN; fsBtn.title = 'Tela cheia';
       }
       window.dispatchEvent(new Event('resize'));
     };
