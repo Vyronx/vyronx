@@ -3252,7 +3252,7 @@ if (fsB && connB) connB.after(fsB);
     ov = document.createElement('div'); ov.className = 'hf-ov';
     ov.innerHTML = `<div class="hf-sheet" role="dialog" aria-modal="true" aria-label="Amigos e gêneros">
 <div class="hf-h"><div><b>Amigos &amp; gêneros</b><small>Playlist → autores → gênero → amigo</small></div><button type="button" class="hf-x" data-act="close" aria-label="Fechar">×</button></div>
-<div class="hf-tabs"><button type="button" data-act="tab" data-tab="amigos">Amigos</button><button type="button" data-act="tab" data-tab="autores">Autores</button><button type="button" data-act="tab" data-tab="generos">Gêneros</button><span class="hf-sp"></span><button type="button" data-act="regen" title="Buscar de novo os gêneros no Spotify">↻ Gêneros</button></div>
+<div class="hf-tabs"><button type="button" data-act="tab" data-tab="amigos">Amigos</button><button type="button" data-act="tab" data-tab="autores">Autores</button><button type="button" data-act="tab" data-tab="generos">Gêneros</button><button type="button" data-act="tab" data-tab="ranking">Ranking</button><span class="hf-sp"></span><button type="button" data-act="regen" title="Buscar de novo os gêneros no Spotify">↻ Gêneros</button></div>
 <div class="hf-msg" id="hf-msg"></div>
 <div class="hf-b" id="hf-body"></div></div>`;
     host().appendChild(ov);
@@ -3267,6 +3267,9 @@ if (fsB && connB) connB.after(fsB);
       else if (a === 'addpl') run(() => addPl(fid));
       else if (a === 'refpl') run(() => loadInto(fid, pid));
       else if (a === 'regen') run(regen);
+      else if (a === 'rkf') { rkF = fid; render(); }
+      else if (a === 'rkg') { rkG = rkG === b.dataset.g ? '' : b.dataset.g; render(); }
+      else if (a === 'rkadd') addMine(b);
       else if (a === 'rmf') { if (arm(b, 'Excluir?')) { D.friends = D.friends.filter(f => f.id !== fid); save(); render(); } }
       else if (a === 'rmpl') { if (arm(b, 'Remover?')) { const f = D.friends.find(x => x.id === fid); if (f) f.pl = f.pl.filter(p => p.id !== pid); save(); render(); } }
     });
@@ -3330,7 +3333,7 @@ if (fsB && connB) connB.after(fsB);
     if (!ov) return;
     const S = stats(), body = $('#hf-body', ov), top = body.scrollTop;
     ov.querySelectorAll('.hf-tabs [data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
-    body.innerHTML = tab === 'amigos' ? viewFriends(S) : tab === 'autores' ? viewAuthors(S) : viewGenres(S);
+    body.innerHTML = tab === 'amigos' ? viewFriends(S) : tab === 'autores' ? viewAuthors(S) : tab === 'ranking' ? viewRank() : viewGenres(S);
     body.scrollTop = top;
   }
 
@@ -3378,6 +3381,146 @@ ${f.pl.map(p => `<div class="hf-pl">${p.img ? `<img src="${esc(p.img)}" alt="">`
       return `<details class="hf-g${g[0] === '(' ? ' warn' : ''}"><summary><b>${esc(cap(g))}</b><em>${o.n} música${o.n > 1 ? 's' : ''}</em><span class="hf-fr">${fr}</span></summary><ul>${lis}${o.n > 80 ? `<li class="hf-dim">+ ${o.n - 80} músicas</li>` : ''}</ul></details>`;
     }).join('');
   }
+
+  let rkF = 'all', rkG = '', rkMap = {};
+
+(function () {
+  const s = document.createElement('style');
+  s.textContent = `
+.hf-rk{border:1px solid #e8eaee;background:#fff;color:#14161a;border-radius:999px;padding:6px 12px;margin:0 6px 6px 0;font:600 13px system-ui;cursor:pointer;transition:transform .15s,background .15s}
+.hf-rk:hover{background:#f5f6f8}.hf-rk:active{transform:scale(.94)}
+.hf-rk b{color:#7b828e;font-weight:600;margin-left:4px}
+.hf-rk.on{background:#14161a;border-color:#14161a;color:#fff}.hf-rk.on b{color:#c9ccd3}
+.hf-rk.g.on{background:#4f46e5;border-color:#4f46e5}
+.hf-rs{margin:16px 0 8px;font-size:13px;font-weight:700;color:#7b828e}
+.hf-rw{display:flex;align-items:center;gap:12px;padding:9px 4px;border-bottom:1px solid #f0f1f4}
+.hf-rw:last-child{border-bottom:0}
+.hf-rn{width:24px;text-align:center;font-size:13px;font-weight:700;color:#7b828e;flex:none}
+.hf-ri{flex:1;min-width:0}
+.hf-ri b,.hf-ri small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hf-ri small{font-size:12px;color:#7b828e;margin-top:2px}
+.hf-rb{border:1px solid #14161a;background:#14161a;color:#fff;border-radius:10px;padding:8px 12px;font:600 13px system-ui;cursor:pointer;flex:none;white-space:nowrap}
+.hf-rb:disabled{opacity:.6;cursor:default}
+.hf-rb.ok{background:#e9f8ef;border-color:#e9f8ef;color:#16a34a}`;
+  document.head.appendChild(s);
+})();
+
+const nrm = s => {
+  const raw = String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const n = raw.replace(/\(.*?\)|\[.*?\]/g, ' ').replace(/\s-\s.*$/, '').replace(/[^a-z0-9]+/g, ' ').trim();
+  return n || raw.replace(/[^a-z0-9]+/g, ' ').trim();
+};
+
+const toTrk = x => {
+  const im = (x.album && x.album.images) || [];
+  return {
+    id: x.id, uri: x.uri, name: x.name,
+    artists: (x.artists || []).map(a => a.name).join(', '),
+    dur: x.duration_ms, duration: x.duration_ms,
+    img: (im[1] || im[0] || {}).url || null, color: null
+  };
+};
+
+/* conta cada música uma vez por playlist; "c" = em quantas playlists aparece */
+function rankData(fid) {
+  const list = fid === 'all' ? D.friends : D.friends.filter(f => f.id === fid);
+  const songs = {}, gen = {};
+  list.forEach(f => f.pl.forEach(p => {
+    const seen = new Set();
+    p.t.forEach(t => {
+      const key = nrm(t.n) + '|' + (t.a[0] || '');
+      if (seen.has(key)) return; seen.add(key);
+      const o = songs[key] || (songs[key] = { key, n: t.n, a: t.a, u: null, c: 0, f: new Set(), g: tGen(t) });
+      o.c++; o.f.add(f.id);
+      if (t.u && !o.u) o.u = t.u;
+    });
+  }));
+  Object.values(songs).forEach(o => o.g.forEach(g => {
+    const e = gen[g] || (gen[g] = { g, n: 0, f: new Set() });
+    e.n++; o.f.forEach(x => e.f.add(x));
+  }));
+  return {
+    songs: Object.values(songs).sort((x, y) => y.f.size - x.f.size || y.c - x.c),
+    gens: Object.values(gen).sort((x, y) => y.n - x.n || y.f.size - x.f.size)
+  };
+}
+
+function mineSet() {
+  const tr = (window.HNY && HNY.state && HNY.state.tracks) || [];
+  return { u: new Set(tr.map(x => x.uri)), n: new Set(tr.map(x => nrm(x.name))) };
+}
+
+function viewRank() {
+  if (!D.friends.some(f => f.pl.length)) return '<div class="hf-empty">Adicione playlists de amigos para ver o ranking.</div>';
+  if (rkF !== 'all' && !D.friends.some(f => f.id === rkF)) rkF = 'all';
+  const R = rankData(rkF), M = mineSet(), all = rkF === 'all';
+
+  const prof = [{ id: 'all', name: 'Todos os amigos' }].concat(D.friends.map(f => ({ id: f.id, name: f.name })))
+    .map(p => `<button type="button" class="hf-rk${p.id === rkF ? ' on' : ''}" data-act="rkf" data-f="${p.id}">${esc(p.name)}</button>`).join('');
+
+  const gens = R.gens.slice(0, 14).map(e =>
+    `<button type="button" class="hf-rk g${e.g === rkG ? ' on' : ''}" data-act="rkg" data-g="${esc(e.g)}">${esc(cap(e.g))}<b>${e.n}</b></button>`).join('')
+    || '<span class="hf-dim">Sem gêneros ainda.</span>';
+
+  let ss = R.songs;
+  if (rkG) ss = ss.filter(o => o.g.includes(rkG));
+  ss = ss.slice(0, 40);
+  rkMap = {}; ss.forEach(o => { rkMap[o.key] = o; });
+
+  const rows = ss.map((o, i) => {
+    const mine = (o.u && M.u.has(o.u)) || M.n.has(nrm(o.n));
+    const art = o.a.map(id => (D.artists[id] || {}).n || '').filter(Boolean).join(', ');
+    const meta = all
+      ? `${o.f.size} amigo${o.f.size > 1 ? 's' : ''} · ${o.c} playlist${o.c > 1 ? 's' : ''}`
+      : `${o.c} playlist${o.c > 1 ? 's' : ''}`;
+    return `<div class="hf-rw"><span class="hf-rn">${i + 1}</span><div class="hf-ri"><b>${esc(o.n)}</b><small>${esc(art)} · ${meta}</small></div>${
+      mine ? '<button type="button" class="hf-rb ok" disabled>✓ Na playlist</button>'
+           : `<button type="button" class="hf-rb" data-act="rkadd" data-k="${esc(o.key)}">＋ Adicionar</button>`}</div>`;
+  }).join('') || '<div class="hf-empty">Nenhuma música neste filtro.</div>';
+
+  return `<p class="hf-hint">${all
+      ? 'Ordenado por quantos amigos têm a música. As playlists dos amigos só são lidas: o botão ＋ grava apenas na sua Happy New Year.'
+      : 'Ranking só deste amigo: a música sobe quando aparece em mais de uma playlist dele.'}</p>
+<div>${prof}</div>
+<div class="hf-rs">Gêneros que mais se repetem${rkG ? ' (clique no gênero para tirar o filtro)' : ' (clique para filtrar as músicas)'}</div>
+<div>${gens}</div>
+<div class="hf-rs">Músicas que mais se repetem${rkG ? ' em ' + esc(cap(rkG)) : ''}</div>
+${rows}`;
+}
+
+async function resolveTrack(o) {
+  const id = o.u && o.u.split(':')[2];
+  if (id) { try { return await api('/tracks/' + id); } catch (e) {} }
+  const art = o.a.map(i => (D.artists[i] || {}).n).filter(Boolean)[0] || '';
+  for (const q of [`track:${o.n} artist:${art}`, `${o.n} ${art}`]) {
+    const j = await api('/search?' + new URLSearchParams({ q, type: 'track', limit: 5 }));
+    const it = ((j.tracks && j.tracks.items) || []).filter(x => x && x.uri);
+    const hit = it.find(x => nrm(x.name) === nrm(o.n)) || it[0];
+    if (hit) return hit;
+  }
+  throw new Error('Não achei “' + o.n + '” no Spotify.');
+}
+
+/* adiciona SOMENTE na Happy New Year (evento hny:add da Parte 3 do Spotify) */
+async function addMine(b) {
+  const o = rkMap[b.dataset.k]; if (!o || b.disabled) return;
+  if (!window.HNY || !HNY.state) return msg('A linha do tempo ainda não carregou.', 1);
+  b.disabled = true; b.textContent = '…';
+  try {
+    const t = toTrk(await resolveTrack(o));
+    if (HNY.state.tracks.some(y => y.uri === t.uri)) msg('Essa música já está na sua playlist.');
+    else {
+      const done = new Promise(res => {
+        const h = () => { document.removeEventListener('hny:addDone', h); res(); };
+        document.addEventListener('hny:addDone', h); setTimeout(h, 15000);
+      });
+      document.dispatchEvent(new CustomEvent('hny:add', { detail: { track: t } }));
+      await done;
+      msg('“' + o.n + '” adicionada à sua playlist.');
+    }
+  } catch (e) { msg(e.message, 1); }
+  render();
+}
 
   function open() { build(); if (ov.parentNode !== host()) host().appendChild(ov); render(); requestAnimationFrame(() => ov.classList.add('on')); }
   function close() { if (ov) ov.classList.remove('on'); }
