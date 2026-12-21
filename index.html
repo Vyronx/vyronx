@@ -141,8 +141,7 @@
 
 .hny-head{position:absolute;z-index:5;left:calc(var(--now)*var(--pxm)*1px);top:92px;height:100px;width:3px;margin-left:-1.5px;background:var(--red);border-radius:2px;pointer-events:none;transition:left .35s}
 .hny-head::before{content:"";position:absolute;top:-6px;left:-5px;width:13px;height:13px;border-radius:50%;background:var(--red);border:0;
-  animation:hny-pulse 1.6s infinite}
-@keyframes hny-pulse{0%{box-shadow:0 0 0 0 rgba(239,45,60,.5)}100%{box-shadow:0 0 0 12px rgba(239,45,60,0)}}
+  }
 
 /* lista */
 .hny-list{flex:1;min-height:0;overflow:auto;padding:12px 28px}
@@ -166,8 +165,15 @@
 .hny-now span{font-size:12px;color:var(--mu)}
 .hny-ctl{display:flex;gap:8px}
 .hny-ctl .hny-btn{width:42px;padding:0;justify-content:center}
-.hny-bar{flex:1;height:6px;border-radius:3px;background:var(--line);overflow:hidden}
-.hny-bar i{display:block;height:100%;width:40%;background:var(--red);border-radius:3px;transition:width .3s linear}
+.hny-ctl .hny-add{width:auto;padding:0 14px;white-space:nowrap}
+.hny-add[hidden]{display:none}
+.hny-bar{position:relative;flex:1;height:20px;display:flex;align-items:center;cursor:pointer;touch-action:none;user-select:none}
+.hny-bar::before{content:"";position:absolute;left:0;right:0;height:6px;border-radius:3px;background:var(--line);transition:height .15s}
+.hny-bar:hover::before,.hny-bar.seek::before{height:8px}
+.hny-bar i{position:relative;display:block;height:6px;width:0;background:var(--red);border-radius:3px;transition:height .15s}
+.hny-bar:hover i,.hny-bar.seek i{height:8px}
+.hny-bar i::after{content:"";position:absolute;right:-7px;top:50%;width:14px;height:14px;margin-top:-7px;border-radius:50%;background:var(--red);box-shadow:0 2px 6px rgba(0,0,0,.25);transform:scale(0);transition:transform .15s}
+.hny-bar:hover i::after,.hny-bar.seek i::after{transform:scale(1)}
 .hny-time{font-size:12px;color:var(--mu);font-variant-numeric:tabular-nums}
 
 /* aviso */
@@ -451,6 +457,7 @@
       <button class="hny-btn" aria-label="Anterior">⏮</button>
       <button class="hny-btn hny-dark" aria-label="Tocar">⏸</button>
       <button class="hny-btn" aria-label="Próxima">⏭</button>
+      <button class="hny-btn hny-add" id="hny-add" type="button" hidden>＋ Playlist</button>
     </div>
     <div class="hny-bar"><i id="hny-pbar"></i></div>
     <div class="hny-time" id="hny-ptime">0:42 / 3:30</div>
@@ -1861,7 +1868,12 @@
   const hash = s => [...String(s)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
   const color = t => t.color || `hsl(${((t.seed ?? hash(t.id || t.name)) * 47) % 360} 70% 40%)`;
   const coverCss = t => t.img ? `background:url('${esc(t.img)}') center/cover` : '';
-  const drv = () => { const d = window.HNY.driver; return d && d.ready && d.ready() ? d : null; };
+  const drv = () => { const d = window.HNY.driver; return d && d.ready && d.ready() ? d : null; };const curTrack = () => S.ext || S.tracks[S.cur];
+  const bAdd = $('#hny-add');
+  function paintAdd() {
+    if (!bAdd) return;
+    bAdd.hidden = !S.ext; bAdd.disabled = false; bAdd.textContent = '＋ Playlist';
+  }
 
   const toast = m => {
     toastEl.textContent = m; toastEl.style.opacity = 1; toastEl.style.transform = 'translate(-50%,0)';
@@ -1910,24 +1922,25 @@
     listEl.innerHTML = h;
   }
 
-  function updateNow() {
-    const t = S.tracks[S.cur]; if (!t) return;
-    inner.querySelectorAll('.hny-blk').forEach(b => b.classList.toggle('on', +b.dataset.i === S.cur));
+    function updateNow() {
+    const t = curTrack(); if (!t) return;
+    inner.querySelectorAll('.hny-blk').forEach(b => b.classList.toggle('on', !S.ext && +b.dataset.i === S.cur));
     inner.querySelectorAll('.hny-blk:not(.on) .hny-prog').forEach(p => p.style.width = '');
-    listEl.querySelectorAll('.hny-row').forEach(r => r.classList.toggle('on', +r.dataset.i === S.cur));
-    nowB.textContent = t.name; nowS.textContent = t.artists || '';
+    listEl.querySelectorAll('.hny-row').forEach(r => r.classList.toggle('on', !S.ext && +r.dataset.i === S.cur));
+    nowB.textContent = t.name; nowS.textContent = (t.artists || '') + (S.ext ? ' · fora da playlist' : '');
     footCover.style.cssText = `--c:${color(t)};${coverCss(t)}`;
     bPlay.textContent = S.playing ? '⏸\uFE0E' : '▶\uFE0E';
+        paintAdd();
   }
 
   function setHead() {
-    const t = S.tracks[S.cur]; if (!t) return;
+    const t = curTrack(); if (!t) return;
     const m = offMin(S.cur) + S.pos / 60000;
-    const head = inner.querySelector('.hny-head'); if (head) head.style.left = (m * S.pxm) + 'px';
+    const head = inner.querySelector('.hny-head'); if (head) { head.style.display = S.ext ? 'none' : ''; if (!S.ext) head.style.left = (m * S.pxm) + 'px'; }
     const pg = inner.querySelector('.hny-blk.on .hny-prog'); if (pg) pg.style.width = Math.min(100, S.pos / t.dur * 100) + '%';
     pbar.style.width = Math.min(100, S.pos / t.dur * 100) + '%';
     ptime.textContent = mmss(S.pos) + ' / ' + mmss(t.dur);
-    if (S.playing && !S.drag && Date.now() > (S.freeUntil || 0)) {
+    if (!S.ext && S.playing && !S.drag && Date.now() > (S.freeUntil || 0)) {
       const x = 60 + m * S.pxm, vx = x - scroller.scrollLeft;
       if (vx > scroller.clientWidth * 0.8 || vx < 0) scroller.scrollTo({ left: x - scroller.clientWidth * 0.25, behavior: 'smooth' });
     }
@@ -1936,25 +1949,25 @@
   /* ---------- player ---------- */
   function play(i, off = 0) {
     if (!S.tracks[i]) return;
-    S.freeUntil = 0; S.dirty = false; S.cur = i; S.pos = off; S.playing = true; S.started = true; S.last = performance.now();
+    S.freeUntil = 0; S.dirty = false; S.ext = null; S.cur = i; S.pos = off; S.playing = true; S.started = true; S.last = performance.now();
     if (drv()) drv().play(S.tracks[i], off);
     updateNow(); setHead();
   }
   function toggle() {
-    if (!S.tracks.length) return;
+        if (!S.tracks.length && !S.ext) return;
     const d = drv();
     if (S.playing) { S.playing = false; if (d) d.pause(); }
     else {
       S.playing = true; S.last = performance.now();
-      if (d) { if (S.started && !S.dirty) d.resume(); else d.play(S.tracks[S.cur], S.pos); S.started = true; S.dirty = false; }
+      if (d) { if (S.ext || (S.started && !S.dirty)) d.resume(); else d.play(S.tracks[S.cur], S.pos); S.started = true; S.dirty = false; }
     }
     updateNow();
   }
-  const step = d => play(Math.min(Math.max(S.cur + d, 0), S.tracks.length - 1));
+    const step = d => { const dv = drv(); if (S.ext && dv) return dv.skip(d); play(Math.min(Math.max(S.cur + d, 0), S.tracks.length - 1)); };
 
   function frame(now) {
-    if (S.playing && S.tracks.length) {
-      const d = drv(), t = S.tracks[S.cur];
+    if (S.playing && (S.tracks.length || S.ext)) {
+      const d = drv(), t = curTrack();
       if (d && !d.isPaused()) S.pos = d.position(); else S.pos += now - S.last;
       S.last = now;
       if (S.pos >= t.dur) {
@@ -1975,12 +1988,16 @@ document.addEventListener('hny:state', e => {
 });
 
   /* o Spotify trocou de faixa sozinho */
-  document.addEventListener('hny:playing', e => {
-    const i = e.detail.index; if (i < 0) return;
-    if (i !== S.cur) { S.cur = i; S.pos = 0; }
-    S.playing = true; S.started = true; S.last = performance.now();
+    document.addEventListener('hny:playing', e => {
+    const { index: i, track, paused } = e.detail;
+    if (i < 0 && !track) return;
+    if (i >= 0) { S.ext = null; if (i !== S.cur) { S.cur = i; S.pos = 0; } }
+    else if (!S.ext || S.ext.uri !== track.uri) { S.ext = track; S.pos = 0; }
+    S.playing = !paused; S.started = true; S.last = performance.now();
+    const d = drv(); if (d) S.pos = d.position();
     updateNow(); setHead();
   });
+  document.addEventListener('hny:addDone', paintAdd);
 
   /* ---------- arrastar para reordenar ---------- */
   inner.addEventListener('pointerdown', e => {
@@ -2098,6 +2115,29 @@ if (hm && label === 'Termina às') { S.endMin = +hm[1] * 60 + +hm[2] + (/seguint
 
   /* ---------- botões e teclado ---------- */
   bPlay.onclick = toggle; bNext.onclick = () => step(1); bPrev.onclick = () => step(-1);
+    if (bAdd) bAdd.onclick = () => { if (!S.ext) return; bAdd.disabled = true; bAdd.textContent = '…'; document.dispatchEvent(new CustomEvent('hny:add', { detail: { track: S.ext } })); };
+    const barEl = pbar.parentElement;
+  barEl.addEventListener('pointerdown', e => {
+    const t = curTrack(); if (!t || e.button !== 0) return;
+    barEl.setPointerCapture(e.pointerId);
+    S.seeking = true; barEl.classList.add('seek');
+    const at = ev => { const r = barEl.getBoundingClientRect(); return Math.round(Math.min(1, Math.max(0, (ev.clientX - r.left) / r.width)) * t.dur); };
+    const mv = ev => { S.pos = at(ev); setHead(); };
+    const up = ev => {
+      barEl.removeEventListener('pointermove', mv);
+      barEl.removeEventListener('pointerup', up);
+      barEl.removeEventListener('pointercancel', up);
+      S.pos = at(ev); S.seeking = false; S.last = performance.now();
+      barEl.classList.remove('seek');
+      const d = drv();
+      if (d && S.started && !S.dirty && d.seek) d.seek(S.pos);
+      setHead();
+    };
+    barEl.addEventListener('pointermove', mv);
+    barEl.addEventListener('pointerup', up);
+    barEl.addEventListener('pointercancel', up);
+    mv(e);
+  });
   listEl.addEventListener('click', e => { const r = e.target.closest('.hny-row'); if (r && !e.target.closest('.grip')) play(+r.dataset.i); });
   inner.addEventListener('click', e => {
     const r = e.target.closest('[data-rm]');
@@ -2107,16 +2147,21 @@ if (hm && label === 'Termina às') { S.endMin = +hm[1] * 60 + +hm[2] + (/seguint
   scroller.addEventListener('pointerdown', () => { S.freeUntil = Date.now() + 8000; });
   scroller.addEventListener('wheel', e => {
     S.freeUntil = Date.now() + 8000;
-    if (e.shiftKey && Math.abs(e.deltaY) > Math.abs(e.deltaX)) { scroller.scrollLeft += e.deltaY; e.preventDefault(); }
+    const d = (Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX) * (e.deltaMode === 1 ? 16 : 1);
+    if (d) { scroller.scrollLeft += d; e.preventDefault(); }
   }, { passive: false });
   document.addEventListener('keydown', e => {
     if (e.code === 'Space' && (() => { const r = root.getBoundingClientRect(); return r.top < innerHeight / 2 && r.bottom > innerHeight / 2; })() && !/INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target.tagName)) { e.preventDefault(); toggle(); }
   });
 
   /* ---------- API pública ---------- */
-  function setTracks(list) { S.tracks = list; S.cur = Math.min(S.cur, Math.max(list.length - 1, 0)); render(); }
+    function setTracks(list) {
+    S.tracks = list; S.cur = Math.min(S.cur, Math.max(list.length - 1, 0));
+    if (S.ext) { const k = list.findIndex(x => x.uri === S.ext.uri); if (k >= 0) { S.cur = k; S.ext = null; } }
+    render();
+  }
   window.HNY = {
-    driver: null, state: S, setTracks, play, toggle, render, toast,
+    driver: null, state: S, cur: curTrack, setTracks, play, toggle, render, toast,
     next: () => step(1), prev: () => step(-1),
     open() { root.style.display = ''; document.dispatchEvent(new CustomEvent('hny:open')); },
     close() { if (S.playing) toggle(); root.style.display = 'none'; document.dispatchEvent(new CustomEvent('hny:close')); }
@@ -2350,13 +2395,15 @@ if (hm && label === 'Termina às') { S.endMin = +hm[1] * 60 + +hm[2] + (/seguint
   }
 
   /* estado novo vindo do Spotify (SDK ou consulta) */
-  function applyState(n) {
-    const prev = st.uri;
+    function applyState(n) {
+    const prev = st.uri, S = window.HNY && HNY.state;
+    const locked = performance.now() < lockUntil;
     st = { paused: n.paused, pos: n.pos || 0, at: performance.now(), uri: n.uri || prev };
     fire('hny:state', { paused: n.paused });
-    const S = window.HNY && HNY.state;
-    if (!n.paused && n.uri && (n.uri !== prev || (S && !S.playing))) {
-      fire('hny:playing', { index: ADAPTER.getTracks().findIndex(t => t.uri === n.uri), uri: n.uri });
+    const changed = !!n.uri && n.uri !== prev;
+    if (n.uri && ((changed && (!n.paused || !locked)) || (!n.paused && S && !S.playing))) {
+      const i = ADAPTER.getTracks().findIndex(t => t.uri === n.uri);
+      fire('hny:playing', { index: i, uri: n.uri, paused: n.paused, track: i < 0 && n.item ? toTrack(n.item) : null });
     }
   }
 
@@ -2374,7 +2421,7 @@ if (hm && label === 'Termina às') { S.endMin = +hm[1] * 60 + +hm[2] + (/seguint
         player.addListener('player_state_changed', s => {
   if (!s || !isWeb()) return;
   const cur = s.track_window && s.track_window.current_track;
-  applyState({ paused: s.paused, pos: s.position, uri: cur ? cur.uri : null });
+    applyState({ paused: s.paused, pos: s.position, uri: cur ? cur.uri : null, item: cur });
 });
     await player.connect();
   }
@@ -2388,7 +2435,7 @@ if (hm && label === 'Termina às') { S.endMin = +hm[1] * 60 + +hm[2] + (/seguint
   /* ---------- acompanhar aparelho externo (Alexa etc.) ---------- */
   function startPoll() {
     clearTimeout(pollT);
-    if (isWeb()) return;
+    if (isWeb()) return watchWeb();
     const tick = async () => {
       if (isWeb()) return;
       let delay = 2500;
@@ -2396,11 +2443,11 @@ if (hm && label === 'Termina às') { S.endMin = +hm[1] * 60 + +hm[2] + (/seguint
         if (!document.hidden && performance.now() >= lockUntil) {
           const s = await api('/me/player');
           if (performance.now() >= lockUntil && !isWeb()) {
-            if (s && s.device && s.device.id !== target.id && s.is_playing && !isSelf(s.device)) {
+            if (s && s.device && s.device.id !== target.id && s.is_playing) {
               setTarget(s.device, true); return;   // você mudou de aparelho pelo app
             }
             if (s && s.device && s.device.id === target.id && s.item) {
-              applyState({ paused: !s.is_playing, pos: s.progress_ms, uri: s.item.uri });
+              applyState({ paused: !s.is_playing, pos: s.progress_ms, uri: s.item.uri, item: s.item });
             } else if (!st.paused) {
               applyState({ paused: true, pos: curPos(), uri: st.uri });
             }
@@ -2414,6 +2461,25 @@ if (hm && label === 'Termina às') { S.endMin = +hm[1] * 60 + +hm[2] + (/seguint
       }
     };
     pollT = setTimeout(tick, 300);
+  }
+
+    /* site parado: se outro aparelho começar a tocar, passa a acompanhá-lo */
+  function watchWeb() {
+    clearTimeout(pollT);
+    const tick = async () => {
+      if (!isWeb()) return;
+      let delay = 4000;
+      try {
+        if (!document.hidden && performance.now() >= lockUntil && st.paused) {
+          const s = await api('/me/player');
+          if (isWeb() && s && s.device && s.is_playing && !isSelf(s.device)) {
+            setTarget(s.device, true); toast('Acompanhando: ' + s.device.name); return;
+          }
+        }
+      } catch (e) { if (e.status === 429) delay = 10000; }
+      if (isWeb()) pollT = setTimeout(tick, delay);
+    };
+    pollT = setTimeout(tick, 1500);
   }
 
   function paintDevBtn() {
@@ -2479,6 +2545,22 @@ if (hm && label === 'Termina às') { S.endMin = +hm[1] * 60 + +hm[2] + (/seguint
         toast(e.message);
       }
     },
+
+    async seek(ms) {
+      lockUntil = performance.now() + 1500;
+      st = { ...st, pos: ms, at: performance.now() };
+      if (isWeb()) return player && player.seek(Math.round(ms));
+      try { await api('/me/player/seek?position_ms=' + Math.round(ms) + '&device_id=' + target.id, { method: 'PUT' }); }
+      catch (e) { if (e.status !== 403) toast(e.message); }
+    },
+        async skip(dir) {
+      lockUntil = performance.now() + 600;
+      try {
+        if (isWeb() && player) { if (dir > 0) await player.nextTrack(); else await player.previousTrack(); return; }
+        await api('/me/player/' + (dir > 0 ? 'next' : 'previous') + '?device_id=' + outId(), { method: 'POST' });
+      } catch (e) { toast(e.message); }
+    },
+
     position() { return curPos(); },
     isPaused() { return st.paused; },
     ready() { return !!outId(); }
@@ -2584,6 +2666,31 @@ box.dataset.dev = '1';
     scheduleSync(list);
   }
 
+    document.addEventListener('hny:add', async e => {
+    const t = e.detail && e.detail.track;
+    try {
+      if (!t || !t.uri) throw new Error('Música inválida');
+      if (ADAPTER.getTracks().some(x => x.uri === t.uri)) { toast('Já está na playlist'); }
+      else {
+        if (!playlistId) throw new Error('Conecte ao Spotify');
+        await api(`/playlists/${playlistId}/${itemsPath}`, { method: 'POST', body: { uris: [t.uri] } });
+        const nt = { ...t, color: null };
+        tracks = ADAPTER.getTracks().concat(nt);
+        ADAPTER.setTracks(tracks);
+        paintColors([nt]);
+        toast('Adicionada ao fim: arraste o bloco para reposicionar');
+        if (window.HNY && HNY.state) HNY.state.freeUntil = Date.now() + 8000;
+        const b = document.querySelector('#hny-inner .hny-blk[data-i="' + (tracks.length - 1) + '"]');
+        if (b) {
+          b.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+          b.style.outline = '3px solid #4f46e5'; b.style.outlineOffset = '2px';
+          setTimeout(() => { b.style.outline = ''; b.style.outlineOffset = ''; }, 2200);
+        }
+      }
+    } catch (err) { writeErr(err); }
+    fire('hny:addDone', {});
+  });
+
   document.addEventListener('hny:remove', async e => {
     const t = e.detail && e.detail.track; if (!t) return;
     if (!confirm('Remover "' + t.name + '" da playlist?')) return;
@@ -2599,6 +2706,13 @@ box.dataset.dev = '1';
     css.textContent = `
 #hny-tools{position:relative;z-index:50;height:0;padding:0;font:600 13px system-ui;color:#14161a}
 .ht-bar{display:flex;gap:8px;align-items:center}
+.ht-bar button{transition:transform .18s,box-shadow .18s,background .18s,border-color .18s}
+.ht-bar button:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(20,22,26,.10);border-color:#d3d6dd;background:#f7f8fa}
+.ht-bar button:active{transform:scale(.95);box-shadow:none}
+.ht-panel:not([hidden]){animation:ht-pop .25s cubic-bezier(.2,.9,.3,1.25);transform-origin:top right}
+@keyframes ht-pop{from{opacity:0;transform:translateY(-8px) scale(.95)}}
+.ht-row{transition:background .15s,transform .15s}
+.ht-row:hover{transform:translateX(3px)}
 .ht-bar button{height:42px;padding:0 14px;border:1px solid #e8eaee;border-radius:12px;background:#fff;color:#14161a;font:600 13px system-ui;cursor:pointer}
 #hny-tools button{border:0;border-radius:12px;padding:8px 14px;background:#14161a;color:#fff;font:600 13px system-ui;cursor:pointer}
 #hny-tools .ht-panel{position:absolute;top:100%;right:28px;margin-top:0;width:min(380px,calc(100vw - 56px));background:#fff;color:#14161a;border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.25);padding:10px}
@@ -2773,6 +2887,7 @@ if (act) act.prepend(box.querySelector('.ht-bar'));
       await loadPlaylist();
             await initPlayer();
       await initDevices();
+        if (isWeb()) watchWeb();
     } catch (e) {
       toast(e.message);
       if (e.message.includes('Conecte')) store.del('hny_refresh');
