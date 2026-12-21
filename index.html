@@ -3147,7 +3147,7 @@ if (fsB && connB) connB.after(fsB);
         if (!x || !x.name || x.type === 'episode' || x.is_local) return;
         const ar = (x.artists || []).filter(a => a && a.id);
         ar.forEach(a => { if (!D.artists[a.id]) D.artists[a.id] = { n: a.name, g: null }; });
-        t.push({ n: x.name, a: ar.map(a => a.id) });
+        t.push({ n: x.name, a: ar.map(a => a.id), id: x.id, u: x.uri });
       });
       msg(`Lendo playlist… ${t.length} músicas`);
       page = page.next ? await api(page.next) : null;
@@ -3156,7 +3156,58 @@ if (fsB && connB) connB.after(fsB);
     return { id, name: meta.name || 'Playlist', img: (imgs[imgs.length - 1] || {}).url || null, t };
   }
 
+    /* ===== gêneros extras (MusicBrainz → iTunes) ===== */
+  const GMAP = { 'hip-hop/rap': 'hip hop', 'r&b/soul': 'r&b', 'alternativa': 'alternative' };
+  const gnorm = s => { s = String(s).toLowerCase().trim(); return GMAP[s] || s; };
+  let lastMB = 0;
+
+  async function mbGenres(name) {
+    const w = lastMB + 1100 - Date.now(); if (w > 0) await sleep(w);
+    lastMB = Date.now();
+    const q = 'artist:"' + name.replace(/"/g, '') + '"';
+    const r = await fetch('https://musicbrainz.org/ws/2/artist/?fmt=json&limit=3&query=' + encodeURIComponent(q));
+    if (!r.ok) return [];
+    const j = await r.json();
+    const a = (j.artists || []).find(x => String(x.name).toLowerCase() === name.toLowerCase() && x.tags && x.tags.length);
+    if (!a) return [];
+    return a.tags.slice().sort((x, y) => y.count - x.count).slice(0, 3).map(t => gnorm(t.name));
+  }
+
+  async function itGenres(name) {
+    const r = await fetch('https://itunes.apple.com/search?media=music&entity=song&attribute=artistTerm&limit=10&term=' + encodeURIComponent(name));
+    if (!r.ok) return [];
+    const j = await r.json(), c = {};
+    (j.results || []).forEach(x => {
+      if (!x.primaryGenreName || !String(x.artistName).toLowerCase().includes(name.toLowerCase())) return;
+      const g = gnorm(x.primaryGenreName); if (g === 'music') return;
+      c[g] = (c[g] || 0) + 1;
+    });
+    return Object.keys(c).sort((a, b) => c[b] - c[a]).slice(0, 2);
+  }
+
+  async function fillGenresExtra() {
+    const need = Object.keys(D.artists).filter(k => {
+      const a = D.artists[k];
+      return !(a.g && a.g.length) && !a.x && !(D.manual[k] && D.manual[k].length);
+    });
+    for (let i = 0; i < need.length; i++) {
+      const a = D.artists[need[i]];
+      msg(`Procurando gênero em outras fontes… ${i + 1}/${need.length} · ${a.n}`);
+      let g = [];
+      try { g = await mbGenres(a.n); } catch (e) {}
+      if (!g.length) { try { g = await itGenres(a.n); } catch (e) {} }
+      a.g = g; a.x = 1;
+      if (i % 10 === 9) save();
+    }
+    save();
+  }
+
   async function fillGenres() {
+    await fillGenresSpotify();
+    await fillGenresExtra();
+  }
+
+  async function fillGenresSpotify() {
     const need = Object.keys(D.artists).filter(k => D.artists[k].g === null);
     for (let i = 0; i < need.length; i += 50) {
       const c = need.slice(i, i + 50);
@@ -3270,7 +3321,7 @@ if (fsB && connB) connB.after(fsB);
     await loadInto(fid, id);
   }
   async function regen() {
-    Object.keys(D.artists).forEach(k => { D.artists[k].g = null; });
+    Object.keys(D.artists).forEach(k => { D.artists[k].g = null; delete D.artists[k].x; });
     await fillGenres(); save(); render(); msg('Gêneros atualizados.');
   }
 
