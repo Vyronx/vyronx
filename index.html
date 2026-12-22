@@ -259,6 +259,106 @@
 #happy-new-year .hny:fullscreen{--hny-top:0px}
 #happy-new-year .hny:-webkit-full-screen{--hny-top:0px}
 .hny h1{font-weight:800}                           /* o Tailwind zera o peso do h1 */
+/* ===== HNY · CAPA ===== */
+#happy-new-year{position:relative;isolation:isolate;background:#f5f6f8}
+#happy-new-year:fullscreen{background:#f5f6f8}
+#happy-new-year:-webkit-full-screen{background:#f5f6f8}
+#happy-new-year:fullscreen .hny{--hny-top:0px;height:100%;min-height:0}
+#happy-new-year:-webkit-full-screen .hny{--hny-top:0px;height:100%;min-height:0}
+
+/* capa: noite da virada (roxo + coral + dourado) */
+.hc{position:absolute;inset:0;z-index:100;overflow:hidden;color:#fff;font-family:'Poppins',sans-serif;
+  background:
+    radial-gradient(60% 55% at 12% 8%,rgba(99,91,255,.55),transparent 70%),
+    radial-gradient(55% 50% at 92% 92%,rgba(255,77,109,.40),transparent 70%),
+    radial-gradient(40% 40% at 85% 6%,rgba(255,200,87,.16),transparent 70%),
+    #0a0b14;
+  clip-path:circle(150% at var(--cx,50%) var(--cy,50%));
+  transition:clip-path .85s cubic-bezier(.7,0,.2,1) .3s}
+.hc.go{clip-path:circle(0% at var(--cx,50%) var(--cy,50%));pointer-events:none}
+.hc::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.7;
+  background-image:radial-gradient(1.5px 1.5px at 20px 30px,#fff,transparent),radial-gradient(1px 1px at 90px 120px,#fff,transparent),
+    radial-gradient(1.5px 1.5px at 160px 60px,#ffc857,transparent),radial-gradient(1px 1px at 60px 150px,#ff9db0,transparent);
+  background-size:200px 180px;animation:hc-tw 5s ease-in-out infinite}
+@keyframes hc-tw{0%,100%{opacity:.25}50%{opacity:.8}}
+
+/* cena flutuante: fly = saída na transição, f = sobe e desce */
+.hc-sc{position:absolute;inset:0;z-index:1;pointer-events:none}
+.hc-fly{position:absolute;transition:transform .7s cubic-bezier(.5,0,.9,.4) var(--o,0s),opacity .5s ease var(--o,0s)}
+.hc.go .hc-fly{transform:translate(var(--fx),var(--fy)) scale(.6);opacity:0}
+.hc-f{animation:hc-float var(--t,6s) ease-in-out var(--d,0s) infinite}
+@keyframes hc-float{0%,100%{transform:translateY(0) rotate(var(--r,0deg))}50%{transform:translateY(-22px) rotate(calc(var(--r,0deg) + 2deg))}}
+
+.hc-g{padding:14px 16px;border-radius:22px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 24px 50px rgba(0,0,0,.4)}
+.hc-g small{display:block;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.55)}
+
+.hc-clock b{display:block;margin-top:6px;font:800 46px/1 'Poppins',sans-serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums;
+  background:linear-gradient(135deg,#ffc857,#ff4d6d);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hc-clock b span{animation:hc-blink 1.2s steps(1) infinite}
+@keyframes hc-blink{50%{opacity:.15}}
+
+.hc-av{display:flex;margin-bottom:8px}
+.hc-av i{width:38px;height:38px;border-radius:50%;border:3px solid #1a1b2c;margin-left:-10px;display:flex;align-items:center;justify-content:center;
+  font-style:normal;font-size:13px;font-weight:800;color:#111827}
+.hc-av i:first-child{margin-left:0}
+
+.hc-tl{width:250px}
+.hc-track{position:relative;height:34px;margin-top:12px}
+.hc-track i{position:absolute;top:0;height:100%;border-radius:9px}
+.hc-track u{position:absolute;top:-8px;left:0;width:3px;height:50px;border-radius:2px;background:#ef2d3c;text-decoration:none;
+  box-shadow:0 0 12px rgba(239,45,60,.8);animation:hc-head 7s linear infinite}
+@keyframes hc-head{from{left:0}to{left:100%}}
+
+.hc-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;max-width:190px}
+.hc-chips span{font-size:12px;font-weight:700;padding:5px 11px;border-radius:999px;color:#111827}
+
+.hc-vinyl{width:96px;height:96px;border-radius:50%;box-shadow:0 20px 40px rgba(0,0,0,.5);animation:hc-spin 8s linear infinite;
+  background:conic-gradient(transparent 0 40%,rgba(255,255,255,.18) 50%,transparent 60% 90%,rgba(255,255,255,.12) 95%,transparent),
+    radial-gradient(circle,#ff4d6d 0 16%,#0f1020 17%)}
+@keyframes hc-spin{to{transform:rotate(360deg)}}
+.hc-note{width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,#6c63ff,#ff4d6d);display:flex;align-items:center;justify-content:center;
+  box-shadow:0 20px 40px rgba(0,0,0,.45)}
+.hc-note svg{width:32px;height:32px;fill:#fff}
+
+.hc-conf{position:absolute;inset:0;transition:opacity .4s}
+.hc.go .hc-conf{opacity:0}
+.hc-c{position:absolute;width:8px;height:15px;border-radius:2px;opacity:.85}
+
+/* texto centralizado */
+.hc-body{position:absolute;inset:0;z-index:2;display:flex;overflow-y:auto;padding:112px 24px 40px}
+#happy-new-year:fullscreen .hc-body{padding-top:32px}
+#happy-new-year:-webkit-full-screen .hc-body{padding-top:32px}
+.hc-txt{margin:auto;width:100%;max-width:680px;text-align:center}
+.hc-txt>*{transition:transform .45s ease,opacity .35s ease}
+.hc.go .hc-txt>*{transform:translateY(-26px);opacity:0}
+.hc-tag{display:inline-flex;align-items:center;gap:8px;margin-bottom:22px;padding:7px 14px;border-radius:999px;
+  border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#ffc857}
+.hc-tag::before{content:"";width:7px;height:7px;border-radius:50%;background:#ff4d6d;animation:hc-dot 1.6s ease-in-out infinite}
+@keyframes hc-dot{50%{transform:scale(1.8);opacity:.4}}
+.hc-h{margin:0 0 18px;font-size:clamp(2.2rem,5.4vw,4.4rem);font-weight:800;line-height:1.08;letter-spacing:-.025em;color:#fff}
+.hc-h em{font-style:normal;background:linear-gradient(90deg,#ff4d6d,#ffc857);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hc-p{margin:0 auto 32px;max-width:30rem;font-size:clamp(1rem,2vw,1.2rem);font-weight:500;line-height:1.6;color:rgba(255,255,255,.72)}
+.hc .hc-btn{display:inline-flex;align-items:center;border:0;cursor:pointer;background:linear-gradient(135deg,#ff4d6d,#ffc857);color:#1a1020;
+  font:700 17px/1 'Poppins',sans-serif;padding:17px 32px;border-radius:999px;box-shadow:0 10px 30px rgba(255,77,109,.35);
+  transition:transform .3s,box-shadow .3s,opacity .35s}
+.hc .hc-btn:hover{transform:scale(1.05);box-shadow:0 16px 40px rgba(255,200,87,.45)}
+.hc .hc-btn:active{transform:scale(.97)}
+
+/* anel dourado que abre a partir do botão */
+.hc-ring{position:absolute;z-index:3;left:var(--cx,50%);top:var(--cy,50%);width:20px;height:20px;margin:-10px;border-radius:50%;
+  border:3px solid #ffc857;opacity:0;pointer-events:none}
+.hc.go .hc-ring{animation:hc-ring .9s cubic-bezier(.2,.6,.3,1) forwards}
+@keyframes hc-ring{0%{opacity:.95}100%{width:260vmax;height:260vmax;margin:-130vmax;opacity:0}}
+
+@media(max-width:1100px){.hc-x{display:none}}
+@media(max-width:767px){
+  .hc-fly{scale:.7}
+  .hc-top{top:112px!important}
+  .hc-bot{bottom:16px!important}
+  .hc-body{padding:200px 20px 130px}
+}
+@media(prefers-reduced-motion:reduce){.hc,.hc *{animation:none!important;transition:none!important}}
     </style>
 </head>
 <body>
@@ -443,6 +543,89 @@
 <div class="hny-toast" id="hny-toast"></div>
 <section id="happy-new-year">
 <div class="hny" id="hny">
+
+<!-- ===== HNY · CAPA ===== -->
+<div class="hc" id="hc">
+
+  <div class="hc-sc" aria-hidden="true">
+
+    <div class="hc-conf">
+      <i class="hc-c hc-f" style="left:9%;top:46%;background:#ff4d6d;--t:5s;--d:.2s;--r:20deg"></i>
+      <i class="hc-c hc-f" style="left:15%;top:64%;background:#ffc857;--t:6s;--d:1s;--r:-30deg"></i>
+      <i class="hc-c hc-f" style="left:27%;top:30%;background:#8f89ff;--t:4.5s;--d:.6s;--r:45deg"></i>
+      <i class="hc-c hc-f" style="left:33%;top:80%;background:#2dd4bf;--t:5.5s;--d:1.4s;--r:10deg"></i>
+      <i class="hc-c hc-f" style="left:44%;top:14%;background:#ffc857;--t:6.5s;--d:.3s;--r:-15deg"></i>
+      <i class="hc-c hc-f" style="left:58%;top:88%;background:#ff4d6d;--t:5s;--d:.9s;--r:35deg"></i>
+      <i class="hc-c hc-f" style="left:68%;top:26%;background:#2dd4bf;--t:4.8s;--d:1.2s;--r:-40deg"></i>
+      <i class="hc-c hc-f" style="left:76%;top:72%;background:#8f89ff;--t:6s;--d:.1s;--r:25deg"></i>
+      <i class="hc-c hc-f" style="left:84%;top:40%;background:#ffc857;--t:5.2s;--d:.7s;--r:-20deg"></i>
+      <i class="hc-c hc-f" style="left:91%;top:60%;background:#ff4d6d;--t:4.6s;--d:1.1s;--r:15deg"></i>
+      <i class="hc-c hc-f" style="left:50%;top:6%;background:#8f89ff;--t:5.8s;--d:.5s;--r:-25deg"></i>
+      <i class="hc-c hc-f" style="left:40%;top:94%;background:#ffc857;--t:6.2s;--d:.8s;--r:50deg"></i>
+    </div>
+
+    <!-- relógio da virada -->
+    <div class="hc-fly hc-top" style="left:5%;top:22%;--fx:-320px;--fy:-140px;--o:.05s">
+      <div class="hc-f hc-g hc-clock" style="--t:5.5s;--r:-4deg">
+        <small>Virada</small><b>23<span>:</span>59</b>
+      </div>
+    </div>
+
+    <!-- amigos -->
+    <div class="hc-fly hc-top" style="right:5%;top:20%;--fx:320px;--fy:-140px;--o:.1s">
+      <div class="hc-f hc-g" style="--t:4.6s;--d:.8s;--r:5deg">
+        <div class="hc-av"><i style="background:#ff9db0">A</i><i style="background:#ffc857">B</i><i style="background:#8f89ff">C</i></div>
+        <small>3 amigos</small>
+      </div>
+    </div>
+
+    <!-- linha do tempo -->
+    <div class="hc-fly hc-bot" style="left:4%;bottom:10%;--fx:-320px;--fy:140px;--o:.15s">
+      <div class="hc-f hc-g hc-tl" style="--t:6s;--d:.6s;--r:-3deg">
+        <small>Linha do tempo</small>
+        <div class="hc-track">
+          <i style="left:0;width:26%;background:#ff4d6d"></i>
+          <i style="left:29%;width:20%;background:#ffc857"></i>
+          <i style="left:52%;width:30%;background:#6c63ff"></i>
+          <i style="left:85%;width:15%;background:#2dd4bf"></i>
+          <u></u>
+        </div>
+      </div>
+    </div>
+
+    <!-- gêneros -->
+    <div class="hc-fly hc-x" style="right:4%;bottom:26%;--fx:320px;--fy:60px;--o:.2s">
+      <div class="hc-f hc-g" style="--t:5s;--d:1.5s;--r:4deg">
+        <small>Gêneros</small>
+        <div class="hc-chips"><span style="background:#ff9db0">Pop</span><span style="background:#ffc857">Funk</span><span style="background:#8f89ff">Rock</span><span style="background:#2dd4bf">Sertanejo</span></div>
+      </div>
+    </div>
+
+    <!-- vinil -->
+    <div class="hc-fly hc-x" style="right:19%;bottom:7%;--fx:240px;--fy:140px;--o:.25s">
+      <div class="hc-f" style="--t:4.2s;--r:8deg"><div class="hc-vinyl"></div></div>
+    </div>
+
+    <!-- nota -->
+    <div class="hc-fly hc-x" style="left:20%;bottom:8%;--fx:-240px;--fy:140px;--o:.3s">
+      <div class="hc-f hc-note" style="--t:6s;--d:1s;--r:12deg">
+        <svg viewBox="0 0 24 24"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z"/></svg>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="hc-body">
+    <div class="hc-txt">
+      <div class="hc-tag">Happy New Year</div>
+      <h2 class="hc-h">Crie uma playlist de um jeito <em>diferente</em></h2>
+      <p class="hc-p">Escolha o que seus amigos curtem, por gênero e artista, e monte a playlist perfeita.</p>
+      <button class="hc-btn" id="hc-go" type="button">Começar a editar uma playlist</button>
+    </div>
+  </div>
+
+  <span class="hc-ring"></span>
+</div>
 
   <header class="hny-top">
     <div>
@@ -4017,5 +4200,79 @@ ${rows}`;
 
         // (Lógica de scroll-lock removida conforme solicitado)
     </script>
+    <script>
+/* ===== HNY · CAPA ===== */
+(function () {
+  const sec = document.getElementById('happy-new-year'),
+        hny = document.getElementById('hny'),
+        cv  = document.getElementById('hc'),
+        go  = document.getElementById('hc-go');
+  if (!sec || !hny || !cv || !go) return;
+
+  const canFs = !!(sec.requestFullscreen || sec.webkitRequestFullscreen);
+  const fsEl  = () => document.fullscreenElement || document.webkitFullscreenElement;
+  const reqFs = () => {
+    try { const p = (sec.requestFullscreen || sec.webkitRequestFullscreen).call(sec); if (p && p.catch) p.catch(() => {}); } catch (e) {}
+  };
+  const exitFs = () => (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+
+  /* o aviso precisa ficar dentro da seção, senão some em tela cheia */
+  const toast = document.getElementById('hny-toast');
+  if (toast) sec.appendChild(toast);
+
+  /* a sessão fica "adormecida" atrás da capa (a capa NÃO entra no inert) */
+  const rest = [...hny.children].filter(k => k !== cv);
+  rest.forEach(k => { k.inert = true; });
+
+  /* a transição fecha em direção ao botão */
+  const aim = () => {
+    const r = cv.getBoundingClientRect(), b = go.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    cv.style.setProperty('--cx', ((b.left + b.width / 2 - r.left) / r.width * 100) + '%');
+    cv.style.setProperty('--cy', ((b.top + b.height / 2 - r.top) / r.height * 100) + '%');
+  };
+
+  let opened = false;
+  go.addEventListener('click', () => {
+    if (opened) return;
+    opened = true;
+    aim();
+
+    if (canFs) reqFs(); else sec.scrollIntoView({ behavior: 'smooth' });  /* tem que ser dentro do clique */
+    rest.forEach(k => { k.inert = false; });
+    cv.classList.add('go');
+
+    /* a sessão entra animada quando o círculo começa a fechar */
+    setTimeout(() => {
+      rest.forEach(k => { k.style.animation = 'none'; });
+      void hny.offsetWidth;
+      rest.forEach(k => { k.style.animation = ''; });
+    }, 350);
+
+    setTimeout(() => { cv.style.display = 'none'; }, 1400);
+  });
+
+  /* a tela cheia muda o tamanho: reaponta o círculo para o botão */
+  const refit = () => { if (opened && cv.style.display !== 'none') aim(); };
+  document.addEventListener('fullscreenchange', refit);
+  document.addEventListener('webkitfullscreenchange', refit);
+
+  /* botão de tela cheia do topo: usa a mesma seção */
+  const fs = document.getElementById('hny-fs-btn');
+  if (fs) {
+    const IN = '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
+          OUT = '<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>';
+    fs.onclick = () => fsEl() ? exitFs() : reqFs();
+    const sync = () => {
+      const full = fsEl() === sec, s = fs.querySelector('svg');
+      if (s) s.innerHTML = full ? OUT : IN;
+      fs.title = full ? 'Sair da tela cheia' : 'Tela cheia';
+      fs.setAttribute('aria-label', fs.title);
+    };
+    document.addEventListener('fullscreenchange', sync);
+    document.addEventListener('webkitfullscreenchange', sync);
+  }
+})();
+</script>
 </body>
 </html>
