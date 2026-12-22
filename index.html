@@ -260,9 +260,23 @@
 #happy-new-year .hny:-webkit-full-screen{--hny-top:0px}
 .hny h1{font-weight:800}                           /* o Tailwind zera o peso do h1 */
 /* ===== HNY · CAPA ===== */
-#happy-new-year{position:relative;isolation:isolate;background:#f5f6f8}
-#happy-new-year:fullscreen{background:#f5f6f8}
-#happy-new-year:-webkit-full-screen{background:#f5f6f8}
+/* fundo da sessão: mesmo céu da capa */
+#happy-new-year{position:relative;isolation:isolate;
+  --hny-space:radial-gradient(60% 55% at 12% 8%,rgba(99,91,255,.55),transparent 70%),
+    radial-gradient(55% 50% at 92% 92%,rgba(255,77,109,.40),transparent 70%),
+    radial-gradient(40% 40% at 85% 6%,rgba(255,200,87,.16),transparent 70%),
+    #0a0b14;
+  background:var(--hny-space)}
+#happy-new-year:fullscreen{background:var(--hny-space)}
+#happy-new-year:-webkit-full-screen{background:var(--hny-space)}
+#happy-new-year .hny{background:transparent}
+
+.hny-bg{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.hny-bg::before{content:"";position:absolute;inset:0;opacity:.7;
+  background-image:radial-gradient(1.5px 1.5px at 20px 30px,#fff,transparent),radial-gradient(1px 1px at 90px 120px,#fff,transparent),
+    radial-gradient(1.5px 1.5px at 160px 60px,#ffc857,transparent),radial-gradient(1px 1px at 60px 150px,#ff9db0,transparent);
+  background-size:200px 180px;animation:hc-tw 5s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){.hny-bg::before,.hny-bg *{animation:none!important}}
 #happy-new-year:fullscreen .hny{--hny-top:0px;height:100%;min-height:0}
 #happy-new-year:-webkit-full-screen .hny{--hny-top:0px;height:100%;min-height:0}
 
@@ -564,13 +578,6 @@
       <i class="hc-c hc-f" style="left:40%;top:94%;background:#ffc857;--t:6.2s;--d:.8s;--r:50deg"></i>
     </div>
 
-    <!-- relógio da virada -->
-    <div class="hc-fly hc-top" style="left:5%;top:22%;--fx:-320px;--fy:-140px;--o:.05s">
-      <div class="hc-f hc-g hc-clock" style="--t:5.5s;--r:-4deg">
-        <small>Virada</small><b>23<span>:</span>59</b>
-      </div>
-    </div>
-
     <!-- amigos -->
     <div class="hc-fly hc-top" style="right:5%;top:20%;--fx:320px;--fy:-140px;--o:.1s">
       <div class="hc-f hc-g" style="--t:4.6s;--d:.8s;--r:5deg">
@@ -617,7 +624,6 @@
 
   <div class="hc-body">
     <div class="hc-txt">
-      <div class="hc-tag">Happy New Year</div>
       <h2 class="hc-h">Crie uma playlist de um jeito <em>diferente</em></h2>
       <p class="hc-p">Escolha o que seus amigos curtem, por gênero e artista, e monte a playlist perfeita.</p>
       <button class="hc-btn" id="hc-go" type="button">Começar a editar uma playlist</button>
@@ -629,7 +635,6 @@
 
   <header class="hny-top">
     <div>
-      <h1 id="hny-title">Happy New Year</h1>
       <div class="hny-menu hny-plchip" id="hny-m-pl">
         <button class="hny-btn" data-pop type="button">Playlist: <b data-val>Happy New Year</b>
           <svg class="hny-caret" viewBox="0 0 12 12"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
