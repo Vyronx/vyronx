@@ -1032,6 +1032,7 @@
       const d = drv(), t = curTrack();
       if (d && !d.isPaused()) S.pos = d.position(); else S.pos += now - S.last;
       S.last = now;
+      if (S.stale && !S.ext && d && !d.isPaused() && t.dur - S.pos < 10000) queueNext();
       if (S.pos >= t.dur) {
         if (d) S.pos = t.dur;
         else if (S.cur < S.tracks.length - 1) play(S.cur + 1);
@@ -1054,6 +1055,11 @@
   document.addEventListener('hny:playing', e => {
     const { index: i, track, paused } = e.detail;
     if (i < 0 && !track) return;
+    if (S.stale && i >= 0 && i !== S.cur) {
+      const nx = S.tracks[S.cur + 1];
+      if (!nx) { S.stale = false; S.playing = false; if (drv()) drv().pause(); updateNow(); return; }
+      if (S.tracks[i].uri !== nx.uri) { play(S.cur + 1, 0); return; }
+    }
     if (i >= 0) { S.ext = null; if (i !== S.cur) { S.cur = i; S.pos = 0; } }
     else if (!S.ext || S.ext.uri !== track.uri) { S.ext = track; S.pos = 0; }
     S.playing = !paused; S.started = true; S.last = performance.now();
@@ -1062,13 +1068,21 @@
   });
   document.addEventListener('hny:addDone', paintAdd);
 
-  /* ================= REORDENAR ================= */
+  /* ordem mudou enquanto tocava: o Spotify ainda tem a ordem antiga */
+document.addEventListener('hny:fresh', () => { S.stale = false; S.qFor = null; });
+function queueNext() {
+  const cur = S.tracks[S.cur], nx = S.tracks[S.cur + 1], d = drv();
+  if (!cur || !nx || !d || !d.enqueue || S.qFor === cur.uri) return;
+  S.qFor = cur.uri; d.enqueue(nx);
+}
+
+/* ================= REORDENAR ================= */
   function reorder(from, to) {
     const cur = S.tracks[S.cur];
     const [m] = S.tracks.splice(from, 1); S.tracks.splice(to, 0, m);
     S.cur = Math.max(0, S.tracks.indexOf(cur));
     render();
-    if (S.playing && drv()) drv().play(S.tracks[S.cur], S.pos); else S.dirty = true;
+    if (S.playing && drv()) { if (!S.ext) S.stale = true; } else S.dirty = true;
     document.dispatchEvent(new CustomEvent('hny:reorder', { detail: { from, to, tracks: S.tracks.slice() } }));
   }
 
@@ -1764,6 +1778,7 @@ div.hny-cf.out{animation:hny-cf-bgo .18s ease forwards!important}
       const i = Math.max(0, indexOf(track));
       const uris = order.slice(i, i + 100).map(t => t.uri);
       lockUntil = performance.now() + 3000;
+      fire('hny:fresh');
       st = { paused: false, pos: offsetMs, at: performance.now(), uri: uris[0] };
       try {
         await api('/me/player/play?device_id=' + id, { method: 'PUT', body: { uris, position_ms: Math.round(offsetMs) } });
@@ -1771,6 +1786,11 @@ div.hny-cf.out{animation:hny-cf-bgo .18s ease forwards!important}
         st.paused = true; fire('hny:state', { paused: true });
         toast(e.status === 404 ? 'Aparelho indisponível. Escolha outro em Dispositivos' : e.message);
       }
+    },
+    async enqueue(track) {
+      const id = outId(); if (!id || !track || !track.uri) return;
+      try { await api('/me/player/queue?uri=' + encodeURIComponent(track.uri) + '&device_id=' + id, { method: 'POST' }); }
+      catch (e) { if (e.status !== 403) console.warn('[HNY] fila:', e.message); }
     },
     async pause() {
       lockUntil = performance.now() + 2500;
