@@ -1549,7 +1549,7 @@
     const t = e.detail && e.detail.track;
     try {
       if (!t || !t.uri) throw new Error('Música inválida');
-      if (ADAPTER.getTracks().some(x => x.uri === t.uri)) toast('Já está na playlist');
+      if (!t.force && ADAPTER.getTracks().some(x => x.uri === t.uri)) toast('Já está na playlist');
       else {
         if (!playlistId) throw new Error('Conecte ao Spotify');
         await api(`/playlists/${playlistId}/${itemsPath}`, { method: 'POST', body: { uris: [t.uri] } });
@@ -2171,7 +2171,7 @@ div.hny-cf.out{animation:hny-cf-bgo .18s ease forwards!important}
           res.innerHTML = items.map((x, i) => {
             const im = ((x.album && x.album.images) || []).slice(-1)[0];
             const ok = have.has(x.uri);
-            return `<div class="hs-row">${im ? `<img src="${esc(im.url)}" alt="">` : '<i></i>'}<div><b>${esc(x.name)}</b><small>${esc((x.artists || []).map(a => a.name).join(', '))}</small></div><button type="button" data-i="${i}" ${ok ? 'disabled' : ''} aria-label="Adicionar">${ok ? '✓' : '+'}</button></div>`;
+            return `<div class="hs-row">${im ? `<img src="${esc(im.url)}" alt="">` : '<i></i>'}<div><b>${esc(x.name)}</b><small>${esc((x.artists || []).map(a => a.name).join(', '))}</small></div><button type="button" data-i="${i}" title="${ok ? 'Já está na playlist: clique para adicionar de novo' : 'Adicionar'}" aria-label="Adicionar">${ok ? '✓' : '+'}</button></div>`;
           }).join('');
         } catch (err) { if (my === seq) msg(esc(err.message)); }
       }, 350);
@@ -2179,10 +2179,14 @@ div.hny-cf.out{animation:hny-cf-bgo .18s ease forwards!important}
 
     async function addOne(b) {
       const x = items[+b.dataset.i]; if (!x) return;
+      const dup = mineTracks().some(t => t.uri === x.uri);
+      if (dup && !confirm('"' + x.name + '" já está na playlist. Adicionar de novo?')) return;
       b.disabled = true; b.textContent = '…';
-      await addToMine(toTrk(x));
+      const nt = toTrk(x); if (dup) nt.force = true;
+      await addToMine(nt);
       const ok = mineTracks().some(t => t.uri === x.uri);
-      b.textContent = ok ? '✓' : '+'; b.disabled = ok;
+      b.textContent = ok ? '✓' : '+'; b.disabled = false;
+
     }
 
     function showLocal(v) {
@@ -2847,6 +2851,412 @@ ${rows}`;
   sig = signature();
   schedule();
   window.addEventListener('load', schedule);
+})();
+</script>
+
+<!-- ===== ANÁLISE · PARTE 1/2 ===== -->
+<style id="ha-css">
+.ha-fix{position:fixed;left:16px;bottom:16px;z-index:90}
+.ha-ov{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(20,22,26,.45);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#14161a;animation:ha-f .2s both}
+.ha-sh{width:min(760px,100%);max-height:100%;display:flex;flex-direction:column;background:#fff;border-radius:24px;box-shadow:0 30px 80px rgba(0,0,0,.35);overflow:hidden}
+.ha-h{display:flex;justify-content:space-between;align-items:center;padding:18px 22px;border-bottom:1px solid #e8eaee}
+.ha-h b{font-size:18px}
+.ha-b{padding:18px 22px 24px;overflow-y:auto;overscroll-behavior:contain}
+.ha-sec{margin-bottom:22px}
+.ha-s{margin:0 0 8px;font-size:13px;font-weight:700;color:#7b828e}
+.ha-hint{margin:0 0 10px;font-size:13px;color:#7b828e;line-height:1.5}
+.ha-chip{display:inline-flex;gap:5px;align-items:center;padding:4px 10px;margin:0 6px 6px 0;border-radius:999px;background:#eef0ff;color:#4f46e5;font:600 12px system-ui}
+.ha-chip.g{background:#e9f8ef;color:#16a34a}.ha-chip.w{background:#fff6e5;color:#d97706}.ha-chip.r{background:#fdecec;color:#dc2626}.ha-chip.n{background:#f1f2f5;color:#7b828e}
+.ha-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.ha-bt{height:40px;padding:0 14px;border:1px solid #e8eaee;border-radius:12px;background:#fff;color:#14161a;font:600 13px system-ui;cursor:pointer;transition:transform .18s,box-shadow .18s,background .18s}
+.ha-bt:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(20,22,26,.12);background:#f5f6f8}
+.ha-bt:active{transform:scale(.95)}
+.ha-bt.dark{background:#14161a;border-color:#14161a;color:#fff}
+.ha-bt.on{background:#4f46e5;border-color:#4f46e5;color:#fff}
+.ha-bt:disabled{opacity:.5;pointer-events:none}
+.ha-sel{height:40px;border:1px solid #e8eaee;border-radius:12px;padding:0 10px;font:600 13px system-ui;background:#fff;max-width:100%}
+.ha-tr{display:flex;align-items:center;gap:10px;padding:8px 4px;border-bottom:1px solid #f0f1f4}
+.ha-tr img,.ha-tr i{width:40px;height:40px;border-radius:8px;background:#dde0e6;object-fit:cover;flex:none}
+.ha-tr div{flex:1;min-width:0}
+.ha-tr b,.ha-tr small{display:block;overflow:hidden;text-overflow:ellipsis}
+.ha-tr b{white-space:nowrap}
+.ha-tr small{font-size:12px;color:#7b828e;margin-top:2px;line-height:1.4}
+.ha-tr em{font:normal 600 12px system-ui;color:#7b828e;flex:none}
+.ha-x{border:0;background:#f1f2f5;border-radius:8px;width:28px;height:28px;cursor:pointer;font-size:16px;color:#7b828e;flex:none}
+.ha-x:hover{background:#fdecec;color:#dc2626}
+@keyframes ha-f{from{opacity:0}}
+@media(max-width:640px){.ha-ov{padding:0}.ha-sh{height:100%;border-radius:0}}
+</style>
+
+<script id="ha-core">
+(() => {
+  'use strict';
+  const KEY = 'hny_friends_v1', CLIENT_ID = '76fb9e7accbf43e48bc3f0f309f2010e';
+  const $ = (s, r = document) => r.querySelector(s);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const cap = s => s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
+  const split = s => String(s || '').split(',').map(x => x.trim()).filter(Boolean);
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const nrm = s => {
+    const raw = String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    const n = raw.replace(/\(.*?\)|\[.*?\]/g, ' ').replace(/\s-\s.*$/, '').replace(/[^a-z0-9]+/g, ' ').trim();
+    return n || raw.replace(/[^a-z0-9]+/g, ' ').trim();
+  };
+  const key = (n, a) => nrm(n) + '|' + nrm(split(a)[0] || '');
+  const idOf = s => { const m = String(s || '').match(/track[\/:]([A-Za-z0-9]{22})/) || String(s || '').match(/^([A-Za-z0-9]{22})$/); return m ? m[1] : null; };
+  const fmt = min => { min = Math.round(Math.abs(min)); const h = Math.floor(min / 60), m = min % 60; return h ? h + 'h' + String(m).padStart(2, '0') : m + ' min'; };
+  const host = () => document.fullscreenElement || document.webkitFullscreenElement || document.body;
+  const say = t => (window.HNY && HNY.toast) ? HNY.toast(t) : alert(t);
+
+  /* ---------- Spotify (mesma sessão do site) ---------- */
+  let tok = null, exp = 0;
+  async function token() {
+    if (tok && Date.now() < exp) return tok;
+    let rt = null; try { rt = localStorage.getItem('hny_refresh'); } catch (e) {}
+    if (!rt) throw new Error('Conecte ao Spotify primeiro.');
+    const r = await fetch('https://accounts.spotify.com/api/token', {
+      method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ client_id: CLIENT_ID, grant_type: 'refresh_token', refresh_token: rt })
+    });
+    const j = await r.json();
+    if (!j.access_token) throw new Error('Sessão do Spotify expirou: conecte de novo.');
+    tok = j.access_token; exp = Date.now() + (j.expires_in - 60) * 1000;
+    if (j.refresh_token) { try { localStorage.setItem('hny_refresh', j.refresh_token); } catch (e) {} }
+    return tok;
+  }
+  async function api(path) {
+    for (let n = 0; n < 3; n++) {
+      const r = await fetch('https://api.spotify.com/v1' + path, { headers: { Authorization: 'Bearer ' + await token() } });
+      if (r.status === 429) { await sleep((+r.headers.get('Retry-After') || 1) * 1000); continue; }
+      const t = await r.text(), j = t ? JSON.parse(t) : null;
+      if (!r.ok) throw new Error((j && j.error && j.error.message) || 'Erro ' + r.status);
+      return j;
+    }
+    throw new Error('Spotify ocupado, tente de novo.');
+  }
+  const toTrk = x => {
+    const im = (x.album && x.album.images) || [];
+    return { id: x.id, uri: x.uri, name: x.name, artists: (x.artists || []).map(a => a.name).join(', '),
+      dur: x.duration_ms, duration: x.duration_ms, img: (im[1] || im[0] || {}).url || null, color: null };
+  };
+  async function fetchTracks(ids) {
+    const out = new Map();
+    for (let i = 0; i < ids.length; i += 50) {
+      try { const j = await api('/tracks?ids=' + ids.slice(i, i + 50).join(',')); (j.tracks || []).forEach(x => x && out.set(x.id, toTrk(x))); }
+      catch (e) {}
+    }
+    return out;
+  }
+  const add = t => new Promise(res => {
+    const h = () => { document.removeEventListener('hny:addDone', h); res(); };
+    document.addEventListener('hny:addDone', h); setTimeout(h, 15000);
+    document.dispatchEvent(new CustomEvent('hny:add', { detail: { track: t } }));
+  });
+
+  /* ---------- contexto: playlist, amigos, gêneros, tempo ---------- */
+  function ctx() {
+    const S = HNY.state, F = (window.HNYF && HNYF.data && HNYF.data()) || { friends: [], artists: {}, manual: {} }, AR = F.artists || {};
+    const byName = new Map(); Object.keys(AR).forEach(id => byName.set(nrm(AR[id].n), id));
+    const gen = ids => (window.HNYF && HNYF.genresOfTrack) ? (HNYF.genresOfTrack(ids) || []) : [];
+    const idx = new Map(), byU = new Map();
+    (F.friends || []).forEach(f => (f.pl || []).forEach(p => (p.t || []).forEach(t => {
+      const ar = (t.a || []).map(id => AR[id] && AR[id].n).filter(Boolean).join(', ');
+      const k = key(t.n, ar); let e = idx.get(k);
+      if (!e) { e = { k, id: t.id || idOf(t.u), u: t.u, n: t.n, ar, a: t.a || [], fr: new Set(), pl: 0 }; idx.set(k, e); }
+      if (t.u) byU.set(t.u, e);
+      e.fr.add(f.name); e.pl++;
+    })));
+    const all = [...idx.values()]; all.forEach(e => { e.gen = gen(e.a); });
+    const mine = S.tracks.map(t => {
+      const e = byU.get(t.uri) || idx.get(key(t.name, t.artists));
+      const ids = [...new Set(split(t.artists).map(n => byName.get(nrm(n))).filter(Boolean))];
+      return { uri: t.uri, name: t.name, artists: t.artists, dur: t.dur, gen: gen(ids.length ? ids : (e ? e.a : [])), fr: e ? [...e.fr] : [], pl: e ? e.pl : 0, e };
+    });
+    const mU = new Set(S.tracks.map(t => t.uri)), mK = new Set(S.tracks.map(t => key(t.name, t.artists)));
+    const used = new Set(mine.map(m => m.e).filter(Boolean));
+    const pool = all.filter(e => !used.has(e) && !mK.has(e.k) && !(e.u && mU.has(e.u)));
+    const total = S.tracks.reduce((a, t) => a + t.dur, 0) / 60000;
+    return { S, F, AR, all, mine, pool, mU, mK, total, rem: (S.endMin - S.startMin) - total, hasFriends: all.length > 0 };
+  }
+
+  window.HNYA = { ctx, api, fetchTracks, toTrk, add, key, nrm, idOf, esc, cap, fmt, say, split, sleep };
+
+  /* ---------- modal ---------- */
+  let ov = null;
+  function close() { if (ov) { ov.remove(); ov = null; } }
+  function open() {
+    if (!window.HNY || !HNY.state) return;
+    close();
+    ov = document.createElement('div'); ov.className = 'ha-ov';
+    ov.innerHTML = '<div class="ha-sh" role="dialog" aria-modal="true" aria-label="Análise"><div class="ha-h"><b>Análise da playlist</b><button class="ha-x" type="button" data-x aria-label="Fechar">×</button></div><div class="ha-b" id="ha-body"></div></div>';
+    ov.addEventListener('click', e => { if (e.target === ov || e.target.closest('[data-x]')) close(); });
+    host().appendChild(ov);
+    paint();
+    document.dispatchEvent(new CustomEvent('hna:open', { detail: { host: $('#ha-sug', ov) } }));
+  }
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && ov) close(); });
+
+  const top = (o, n) => Object.keys(o).sort((a, z) => o[z] - o[a]).slice(0, n);
+  const chipsOf = (o, n, cls) => top(o, n).map(k => `<span class="ha-chip ${cls || ''}">${esc(cap(k))} <b>${o[k]}</b></span>`).join('') || '<span class="ha-hint">Nada ainda.</span>';
+
+  function paint() {
+    const c = ctx(), b = $('#ha-body', ov);
+
+    /* minha playlist */
+    const gm = {}, fm = {};
+    c.mine.forEach(m => { (m.gen.length ? m.gen : ['(sem gênero)']).forEach(g => gm[g] = (gm[g] || 0) + 1); m.fr.forEach(n => fm[n] = (fm[n] || 0) + 1); });
+    const noFr = c.mine.filter(m => !m.fr.length).length, noG = c.mine.filter(m => !m.gen.length).length;
+    const pill = Math.abs(c.rem) < 1 ? '<span class="ha-chip g">Na medida certa</span>'
+      : c.rem > 0 ? `<span class="ha-chip w">Faltam ${fmt(c.rem)} de música</span>` : `<span class="ha-chip r">Passa ${fmt(c.rem)} do fim</span>`;
+
+    /* entre os amigos */
+    const gA = {}, aA = {}, gF = {}, fU = {}, fG = {};
+    c.all.forEach(e => {
+      e.gen.forEach(g => { gA[g] = (gA[g] || 0) + e.pl; (gF[g] = gF[g] || new Set()); e.fr.forEach(n => gF[g].add(n)); });
+      e.a.forEach(id => { const n = c.AR[id] && c.AR[id].n; if (n) aA[n] = (aA[n] || 0) + e.pl; });
+      if (e.fr.size === 1 && e.pl === 1) { const n = [...e.fr][0]; fU[n] = (fU[n] || 0) + 1; }
+    });
+    Object.keys(gF).forEach(g => { if (gF[g].size === 1) { const n = [...gF[g]][0]; (fG[n] = fG[n] || []).push(g); } });
+    const topSongs = c.all.slice().sort((a, z) => z.pl - a.pl || z.fr.size - a.fr.size).slice(0, 10);
+    const friends = (c.F.friends || []).map(f => f.name);
+
+    const friendsHtml = c.hasFriends ? `
+<div class="ha-sec"><div class="ha-s">Gêneros mais populares entre os amigos</div>${chipsOf(gA, 12)}</div>
+<div class="ha-sec"><div class="ha-s">Artistas mais populares entre os amigos</div>${chipsOf(aA, 12, 'g')}</div>
+<div class="ha-sec"><div class="ha-s">Músicas mais populares entre os amigos</div>${topSongs.map(e => `<div class="ha-tr"><div><b>${esc(e.n)}</b><small>${esc(e.ar)} · ${[...e.fr].map(esc).join(', ')}</small></div><em>${e.pl}×</em></div>`).join('')}</div>
+<div class="ha-sec"><div class="ha-s">Por amigo: músicas únicas e gêneros exclusivos</div>${friends.map(n => `<div class="ha-tr"><div><b>${esc(n)}</b><small>${fU[n] || 0} música${(fU[n] || 0) === 1 ? '' : 's'} que só ${esc(n)} tem · gêneros exclusivos: ${fG[n] && fG[n].length ? fG[n].map(g => esc(cap(g))).join(', ') : 'nenhum'}</small></div></div>`).join('')}</div>`
+      : '<p class="ha-hint">Adicione playlists de amigos (botão Amigos) para liberar popularidade, gêneros e sugestões.</p>';
+
+    b.innerHTML = `
+<div class="ha-sec"><div class="ha-s">Resumo</div>
+  <span class="ha-chip">${c.mine.length} músicas</span><span class="ha-chip">${fmt(c.total)} de música</span>${pill}
+  <span class="ha-chip n">${noG} sem gênero</span><span class="ha-chip n">${noFr} sem amigo</span></div>
+<div class="ha-sec"><div class="ha-s">Gêneros da sua playlist</div>${chipsOf(gm, 30)}</div>
+<div class="ha-sec"><div class="ha-s">Músicas em comum com cada amigo</div>${chipsOf(fm, 30, 'g')}</div>
+${friendsHtml}
+<div class="ha-sec" id="ha-sug"></div>
+<div class="ha-sec"><div class="ha-s">Dados</div>
+  <p class="ha-hint">Exporte tudo (playlist, gêneros, amigos e músicas disponíveis) em JSON. Importar substitui os dados de amigos e recarrega a página.</p>
+  <div class="ha-row"><button class="ha-bt" id="ha-exp" type="button">Exportar hny-dados.json</button>
+  <button class="ha-bt" id="ha-imd" type="button">Importar dados</button>
+  <input type="file" id="ha-fd" accept=".json,application/json" hidden></div></div>`;
+    $('#ha-exp', b).onclick = exportData;
+    $('#ha-imd', b).onclick = () => $('#ha-fd', b).click();
+    $('#ha-fd', b).onchange = async e => {
+      const f = e.target.files[0]; if (!f) return;
+      try {
+        const j = JSON.parse(await f.text()), d = j.amigos || (j.friends ? j : null);
+        if (!d || !Array.isArray(d.friends)) throw new Error('Arquivo sem dados de amigos.');
+        if (!confirm('Substituir os dados de amigos por este arquivo?')) return;
+        localStorage.setItem(KEY, JSON.stringify({ friends: d.friends, artists: d.artists || {}, manual: d.manual || {} }));
+        location.reload();
+      } catch (err) { say('Importação falhou: ' + err.message); }
+    };
+  }
+
+  function exportData() {
+    const c = ctx(), S = c.S;
+    const out = {
+      app: 'happy-new-year', versao: 1, exportadoEm: new Date().toISOString(),
+      festa: { dia: new Date(S.day).toISOString().slice(0, 10), inicioMin: S.startMin, fimMin: S.endMin, tocandoMin: +c.total.toFixed(2), restanteMin: +c.rem.toFixed(2) },
+      playlist: c.mine.map(m => ({ uri: m.uri, nome: m.name, artistas: m.artists, duracaoMs: m.dur, generos: m.gen, amigos: m.fr, playlistsDeAmigos: m.pl })),
+      disponiveis: c.pool.map(e => ({ uri: e.u || null, nome: e.n, artistas: e.ar, generos: e.gen, amigos: [...e.fr], playlistsDeAmigos: e.pl })),
+      amigos: { friends: c.F.friends || [], artists: c.F.artists || {}, manual: c.F.manual || {} }
+    };
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(out, null, 2)], { type: 'application/json' }));
+    a.download = 'hny-dados.json'; document.body.appendChild(a); a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  }
+
+  /* botão "Análise" ao lado de Amigos */
+  function mountBtn() {
+    if ($('#hny-an-btn')) return;
+    const b = document.createElement('button');
+    b.id = 'hny-an-btn'; b.type = 'button'; b.textContent = 'Análise';
+    const f = $('#hny-friends-btn');
+    if (f) { b.className = 'hny-btn'; f.insertAdjacentElement('afterend', b); }
+    else { b.className = 'ha-bt dark ha-fix'; document.body.appendChild(b); }
+    b.addEventListener('click', e => { e.stopPropagation(); open(); });
+  }
+  mountBtn();
+})();
+</script>
+<!-- ===== ANÁLISE · PARTE 2/2 ===== -->
+<script id="ha-sug-js">
+(() => {
+  'use strict';
+  const A = window.HNYA; if (!A) return;
+  const { esc, cap, fmt, key } = A;
+  const $ = (s, r = document) => r.querySelector(s);
+  let sug = [], mode = 'pop', genre = '', H = null, busy = false;
+
+  document.addEventListener('hna:open', e => { H = e.detail.host; mount(); });
+
+  /* ---------- ordenação por modo ---------- */
+  const pop = (a, b) => b.pl - a.pl || b.fr.size - a.fr.size;
+  function order(L, m) {
+    if (m === 'pop') return L.slice().sort(pop);
+    if (m === 'uni') return L.filter(x => x.fr.size === 1 && x.pl === 1).sort((a, b) => a.n.localeCompare(b.n));
+    /* equilibrado: revezando gêneros, populares primeiro dentro de cada um */
+    const g = new Map();
+    L.slice().sort(pop).forEach(x => { const k = x.gen[0] || '(sem gênero)'; if (!g.has(k)) g.set(k, []); g.get(k).push(x); });
+    const cols = [...g.values()].sort((a, b) => b.length - a.length), out = [];
+    for (let i = 0; cols.some(c => i < c.length); i++) cols.forEach(c => c[i] && out.push(c[i]));
+    return out;
+  }
+
+  /* ---------- interface ---------- */
+  function mount() {
+    const c = A.ctx(), gs = {};
+    c.pool.forEach(e => e.gen.forEach(g => gs[g] = (gs[g] || 0) + 1));
+    const opts = Object.keys(gs).sort((a, b) => gs[b] - gs[a]).map(g => `<option value="${esc(g)}"${g === genre ? ' selected' : ''}>${esc(cap(g))} (${gs[g]})</option>`).join('');
+    const M = [['pop', 'Populares'], ['bal', 'Equilibrado'], ['uni', 'Únicas']];
+    H.innerHTML = `<div class="ha-s">Completar o tempo que falta</div>
+<p class="ha-hint">${c.rem > 0.5 ? `Faltam <b>${fmt(c.rem)}</b> de música. ` : 'A playlist já cobre o horário. '}${c.pool.length} músicas dos amigos ainda não estão na playlist.<br>
+<b>Populares:</b> mais presentes nas playlists dos amigos · <b>Equilibrado:</b> revezando gêneros · <b>Únicas:</b> só de um amigo, em uma playlist.</p>
+<div class="ha-row" id="ha-modes">${M.map(m => `<button type="button" class="ha-bt${m[0] === mode ? ' on' : ''}" data-m="${m[0]}">${m[1]}</button>`).join('')}</div>
+<div class="ha-row"><select class="ha-sel" id="ha-g"><option value="">Todos os gêneros</option>${opts}</select>
+<button class="ha-bt dark" id="ha-go" type="button">Sugerir</button>
+<button class="ha-bt" id="ha-imp" type="button">Importar sugestão</button>
+<input type="file" id="ha-fs" accept=".json,application/json" hidden></div>
+<p class="ha-hint" id="ha-msg"></p><div id="ha-list"></div><div id="ha-foot"></div>`;
+    $('#ha-modes', H).onclick = e => {
+      const b = e.target.closest('[data-m]'); if (!b) return;
+      mode = b.dataset.m; H.querySelectorAll('#ha-modes .ha-bt').forEach(x => x.classList.toggle('on', x === b));
+    };
+    $('#ha-g', H).onchange = e => { genre = e.target.value; };
+    $('#ha-go', H).onclick = suggest;
+    $('#ha-imp', H).onclick = () => $('#ha-fs', H).click();
+    $('#ha-fs', H).onchange = async e => {
+      const f = e.target.files[0]; if (!f) return;
+      try { await importSug(JSON.parse(await f.text())); } catch (err) { msg('Falhou: ' + err.message); }
+      e.target.value = '';
+    };
+    $('#ha-list', H).onclick = e => {
+      const x = e.target.closest('[data-rm]'); if (!x) return;
+      sug.splice(+x.dataset.rm, 1); list();
+    };
+    list();
+  }
+  const msg = t => { const m = H && $('#ha-msg', H); if (m) m.textContent = t || ''; };
+  const lock = v => { busy = v; if (H) H.querySelectorAll('.ha-bt').forEach(b => b.disabled = v); };
+
+  function list() {
+    if (!H) return;
+    const c = A.ctx(), L = $('#ha-list', H), F = $('#ha-foot', H);
+    if (!sug.length) { L.innerHTML = ''; F.innerHTML = ''; return; }
+    L.innerHTML = sug.map((x, i) => `<div class="ha-tr">${x.img ? `<img src="${esc(x.img)}" alt="">` : '<i></i>'}<div><b>${esc(x.name)}</b><small>${esc(x.artists)}${x.gen && x.gen.length ? ' · ' + esc(x.gen.slice(0, 2).map(cap).join(', ')) : ''}${x.fr && x.fr.length ? ' · ' + esc(x.fr.join(', ')) : ''}</small></div><em>${x.est ? '~' : ''}${Math.floor(x.dur / 60000)}:${String(Math.round(x.dur / 1000) % 60).padStart(2, '0')}</em><button class="ha-x" type="button" data-rm="${i}" aria-label="Tirar da sugestão">×</button></div>`).join('');
+    const tot = sug.reduce((a, x) => a + x.dur, 0) / 60000, left = c.rem - tot;
+    F.innerHTML = `<div class="ha-row" style="margin-top:12px"><span class="ha-chip">${sug.length} músicas · ${fmt(tot)}</span>
+<span class="ha-chip ${Math.abs(left) < 1 ? 'g' : left > 0 ? 'w' : 'r'}">${Math.abs(left) < 1 ? 'Completa o horário' : left > 0 ? 'Ainda faltam ' + fmt(left) : 'Passa ' + fmt(left)}</span>
+<button class="ha-bt dark" id="ha-all" type="button" style="margin-left:auto">Adicionar todas</button></div>`;
+    $('#ha-all', H).onclick = addAll;
+  }
+
+  /* ---------- sugerir ---------- */
+  async function hydrate(chunk) {
+    const need = chunk.filter(x => x.dur == null && x.id);
+    const got = await A.fetchTracks(need.map(x => x.id));
+    chunk.forEach(x => {
+      const t = got.get(x.id);
+      if (t) { x.dur = t.dur; x.img = t.img; x.uri = t.uri; x.nm = t.name; x.arr = t.artists; }
+      else if (x.dur == null) { x.dur = 210000; x.est = true; }
+    });
+  }
+  async function suggest() {
+    if (busy) return;
+    const c = A.ctx();
+    if (c.rem <= 0.5) return msg('A playlist já cobre o horário.');
+    if (!c.pool.length) return msg('Sem músicas novas nas playlists dos amigos.');
+    lock(true); msg('Escolhendo…');
+    try {
+      const L = order(c.pool.filter(x => !genre || x.gen.includes(genre)), mode);
+      if (!L.length) { msg('Nenhuma música nesse filtro.'); return; }
+      let left = c.rem * 60000, i = 0; const out = [], seen = new Set(c.mK);
+      while (left > 30000 && i < L.length) {
+        const ch = L.slice(i, i + 50); i += 50; await hydrate(ch);
+        for (const x of ch) {
+          if (left <= 30000) break;
+          const name = x.nm || x.n, ar = x.arr || x.ar, k = key(name, ar), uri = x.uri || x.u;
+          if (!uri || seen.has(k) || c.mU.has(uri)) continue;      /* sem duplicatas */
+          if (x.dur > left + 60000) continue;
+          seen.add(k); left -= x.dur;
+          out.push({ id: x.id, uri, name, artists: ar, dur: x.dur, duration: x.dur, img: x.img || null, color: null, est: x.est, gen: x.gen, fr: [...x.fr] });
+        }
+        msg(`Escolhendo… ${out.length} músicas`);
+      }
+      sug = out; list();
+      msg(out.length ? '' : 'Não consegui encaixar músicas nesse filtro.');
+    } catch (err) { msg(err.message); }
+    finally { lock(false); }
+  }
+
+  /* ---------- importar sugestão (JSON) ---------- */
+  const pick = j => {
+    if (Array.isArray(j)) return j;
+    for (const k of ['sugestao', 'sugestoes', 'playlist', 'musicas', 'tracks', 'uris']) if (Array.isArray(j[k])) return j[k];
+    return [];
+  };
+  async function importSug(j) {
+    const raw = pick(j); if (!raw.length) throw new Error('Não achei uma lista de músicas no arquivo.');
+    lock(true); msg('Lendo sugestão…');
+    try {
+      const ids = [], qs = [];
+      raw.forEach(it => {
+        const s = typeof it === 'string' ? it : (it.uri || it.url || it.link || it.id || '');
+        const id = A.idOf(s);
+        if (id) return ids.push(id);
+        if (typeof it === 'string') { const p = it.split(' - '); if (p.length > 1) qs.push({ a: p[0].trim(), n: p.slice(1).join(' - ').trim() }); return; }
+        const n = it.nome || it.name || it.musica || it.titulo;
+        const ar = it.artista || it.artist || it.artistas || it.artists || '';
+        const a = Array.isArray(ar) ? ar.join(' ') : ar;
+        if (n) qs.push({ n, a });
+      });
+      const got = await A.fetchTracks([...new Set(ids)]);
+      const found = ids.map(i => got.get(i)).filter(Boolean);
+      let miss = ids.length - found.length;
+      for (const q of qs) {
+        try {
+          const r = await A.api('/search?' + new URLSearchParams({ q: `track:${q.n}${q.a ? ' artist:' + q.a : ''}`, type: 'track', limit: 1 }));
+          const x = r.tracks && r.tracks.items && r.tracks.items[0];
+          if (x) found.push(A.toTrk(x)); else miss++;
+          msg(`Procurando… ${found.length}/${qs.length + ids.length}`);
+        } catch (e) { miss++; }
+        await A.sleep(120);
+      }
+      const c = A.ctx(), seen = new Set(c.mK), seenU = new Set(c.mU), out = []; let dup = 0;
+      found.forEach(t => {
+        const k = key(t.name, t.artists);
+        if (seen.has(k) || seenU.has(t.uri)) { dup++; return; }
+        seen.add(k); seenU.add(t.uri); out.push({ ...t, fr: [], gen: [] });
+      });
+      /* limita ao tempo que falta, na ordem do arquivo */
+      let left = c.rem * 60000, cut = 0; const fit = [];
+      out.forEach(t => { if (c.rem > 0.5 && t.dur > left + 60000) { cut++; return; } left -= t.dur; fit.push(t); });
+      sug = fit; list();
+      msg(`${fit.length} na sugestão · ${dup} repetidas ignoradas · ${cut} fora do tempo restante · ${miss} não encontradas.`);
+    } finally { lock(false); }
+  }
+
+  /* ---------- adicionar à playlist ---------- */
+  async function addAll() {
+    if (busy || !sug.length) return;
+    lock(true);
+    try {
+      let n = 0;
+      while (sug.length) {
+        const x = sug[0], c = A.ctx();
+        if (!c.mU.has(x.uri) && !c.mK.has(key(x.name, x.artists))) {
+          await A.add({ id: x.id, uri: x.uri, name: x.name, artists: x.artists, dur: x.dur, duration: x.dur, img: x.img, color: null });
+          n++; msg(`Adicionando… ${n}`);
+        }
+        sug.shift(); list();
+      }
+      msg(`${n} músicas adicionadas.`);
+    } catch (err) { msg(err.message); }
+    finally { lock(false); }
+  }
 })();
 </script>
 
