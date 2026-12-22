@@ -372,6 +372,73 @@
         </div>
     </header>
 
+        <!-- SEÇÃO HERO: Azul (Apresentação) -->
+    <section id="hero-section" class="bg-blue-linktree min-h-screen flex items-center py-20 px-6 md:px-16 overflow-hidden">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center gap-12 w-full pt-16">
+            
+            <!-- Elemento Visual Animado (Hub Digital) -->
+            <div class="w-full md:w-1/2 relative h-[500px] flex justify-center items-center">
+                
+                <!-- Painel Central (Wireframe / Glassmorphism) -->
+                <div class="absolute w-72 h-[400px] bg-white/10 backdrop-blur-md rounded-[2rem] border border-white/20 shadow-2xl float-slow flex flex-col p-6 z-10">
+                    <!-- Header simulado estilo macOS -->
+                    <div class="flex items-center gap-2 mb-8 border-b border-white/10 pb-4">
+                        <div class="w-3 h-3 rounded-full bg-[#ff5f56]"></div>
+                        <div class="w-3 h-3 rounded-full bg-[#ffbd2e]"></div>
+                        <div class="w-3 h-3 rounded-full bg-[#27c93f]"></div>
+                    </div>
+                    <!-- Linhas de Wireframe -->
+                    <div class="w-3/4 h-8 rounded-xl bg-white/20 mb-4"></div>
+                    <div class="w-full h-4 rounded-full bg-white/10 mb-3"></div>
+                    <div class="w-5/6 h-4 rounded-full bg-white/10 mb-8"></div>
+                    <!-- Grid simulado -->
+                    <div class="grid grid-cols-2 gap-4 flex-1">
+                        <div class="bg-white/10 rounded-xl h-full border border-white/5"></div>
+                        <div class="bg-white/10 rounded-xl h-full border border-white/5"></div>
+                    </div>
+                </div>
+
+                <!-- Satélite 1: Código (Projetos) -->
+                <div class="absolute top-16 left-8 md:left-12 w-16 h-16 bg-[#111827] rounded-2xl float-fast shadow-2xl z-20 flex items-center justify-center text-yellow-linktree font-mono font-black text-xl border border-gray-700">
+                    &lt;/&gt;
+                </div>
+
+                <!-- Satélite 2: Design (Galeria) -->
+                <div class="absolute bottom-24 left-10 md:left-20 w-20 h-20 bg-white/95 backdrop-blur rounded-[1.5rem] float-delayed shadow-xl z-20 flex flex-wrap p-3 gap-2 items-center justify-center rotate-6">
+                    <div class="w-5 h-5 rounded-full bg-pink-linktree"></div>
+                    <div class="w-5 h-5 rounded-full bg-blue-linktree"></div>
+                    <div class="w-5 h-5 rounded-full bg-yellow-linktree"></div>
+                    <div class="w-5 h-5 rounded-full bg-red-linktree"></div>
+                </div>
+
+                <!-- Satélite 3: Artigos/UX (Documentos) -->
+                <div class="absolute top-1/4 -right-2 md:right-8 w-16 h-20 bg-[#F3F4F6] rounded-xl float-medium shadow-2xl z-20 flex flex-col p-3 border-t-8 border-blue-linktree -rotate-12">
+                    <div class="w-full h-2 bg-gray-300 rounded-full mb-2"></div>
+                    <div class="w-3/4 h-2 bg-gray-300 rounded-full mb-2"></div>
+                    <div class="w-full h-2 bg-gray-300 rounded-full"></div>
+                </div>
+
+                <!-- Satélite 4: Reflexões (Ideias) -->
+                <div class="absolute bottom-16 right-4 md:right-16 w-[70px] h-[70px] bg-purple-linktree rounded-br-2xl shadow-xl float-slow z-20 flex items-center justify-center transform rotate-12 border border-purple-300">
+                    <svg class="w-8 h-8 text-purple-900 opacity-60" fill="currentColor" viewBox="0 0 24 24"><path d="M14.017 21v-7.391c0-5.704 3.731-9.57 8.983-10.609l.995 2.151c-2.432.917-3.995 3.638-3.995 5.849h4v10h-9.983zm-14.017 0v-7.391c0-5.704 3.748-9.57 9-10.609l.996 2.151c-2.433.917-3.996 3.638-3.996 5.849h3.983v10h-9.983z"/></svg>
+                </div>
+            </div>
+
+            <!-- Conteúdo em Texto -->
+            <div class="w-full md:w-1/2 text-left">
+                <h1 class="text-5xl md:text-7xl font-black text-yellow-linktree tracking-tight leading-[1.1] mb-6">
+                    E ai, beleza?
+                </h1>
+                <p class="text-white text-lg md:text-xl mb-8 font-medium leading-relaxed max-w-lg">
+                    Esse site tem como objetivo guardar meus projetos já realizados e planos para o meus futuros projetos, espero que você goste ;P
+                </p>
+                <button class="bg-yellow-linktree text-black font-bold py-4 px-8 rounded-full text-lg hover:scale-105 transition-transform duration-300">
+                    Esse botão não funciona
+                </button>
+            </div>
+        </div>
+    </section>
+
     <!-- ================= HNY · HTML (substitui <section id="happy-new-year">) ================= -->
 <div class="hny-toast" id="hny-toast"></div>
 <section id="happy-new-year">
@@ -514,7 +581,6 @@
 </section>
 
 <style>
-/* extras da Parte 2 (cole junto do CSS da Parte 1, se preferir) */
 .hny-blk.over,.hny-row.over{opacity:.45}
 .hny-endline{position:absolute;z-index:4;top:92px;height:100px;width:2px;margin-left:-1px;background:#818cf8;border-radius:2px;pointer-events:none}
 .hny-endline::after{content:"Fim";position:absolute;top:-18px;left:50%;transform:translateX(-50%);font-size:10px;font-weight:700;color:#fff;background:#4f46e5;padding:2px 6px;border-radius:999px}
@@ -2595,72 +2661,6 @@ ${rows}`;
   window.addEventListener('load', schedule);
 })();
 </script>
-    <!-- SEÇÃO HERO: Azul (Apresentação) -->
-    <section id="hero-section" class="hidden bg-blue-linktree min-h-screen flex items-center py-20 px-6 md:px-16 overflow-hidden">
-        <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center gap-12 w-full pt-16">
-            
-            <!-- Elemento Visual Animado (Hub Digital) -->
-            <div class="w-full md:w-1/2 relative h-[500px] flex justify-center items-center">
-                
-                <!-- Painel Central (Wireframe / Glassmorphism) -->
-                <div class="absolute w-72 h-[400px] bg-white/10 backdrop-blur-md rounded-[2rem] border border-white/20 shadow-2xl float-slow flex flex-col p-6 z-10">
-                    <!-- Header simulado estilo macOS -->
-                    <div class="flex items-center gap-2 mb-8 border-b border-white/10 pb-4">
-                        <div class="w-3 h-3 rounded-full bg-[#ff5f56]"></div>
-                        <div class="w-3 h-3 rounded-full bg-[#ffbd2e]"></div>
-                        <div class="w-3 h-3 rounded-full bg-[#27c93f]"></div>
-                    </div>
-                    <!-- Linhas de Wireframe -->
-                    <div class="w-3/4 h-8 rounded-xl bg-white/20 mb-4"></div>
-                    <div class="w-full h-4 rounded-full bg-white/10 mb-3"></div>
-                    <div class="w-5/6 h-4 rounded-full bg-white/10 mb-8"></div>
-                    <!-- Grid simulado -->
-                    <div class="grid grid-cols-2 gap-4 flex-1">
-                        <div class="bg-white/10 rounded-xl h-full border border-white/5"></div>
-                        <div class="bg-white/10 rounded-xl h-full border border-white/5"></div>
-                    </div>
-                </div>
-
-                <!-- Satélite 1: Código (Projetos) -->
-                <div class="absolute top-16 left-8 md:left-12 w-16 h-16 bg-[#111827] rounded-2xl float-fast shadow-2xl z-20 flex items-center justify-center text-yellow-linktree font-mono font-black text-xl border border-gray-700">
-                    &lt;/&gt;
-                </div>
-
-                <!-- Satélite 2: Design (Galeria) -->
-                <div class="absolute bottom-24 left-10 md:left-20 w-20 h-20 bg-white/95 backdrop-blur rounded-[1.5rem] float-delayed shadow-xl z-20 flex flex-wrap p-3 gap-2 items-center justify-center rotate-6">
-                    <div class="w-5 h-5 rounded-full bg-pink-linktree"></div>
-                    <div class="w-5 h-5 rounded-full bg-blue-linktree"></div>
-                    <div class="w-5 h-5 rounded-full bg-yellow-linktree"></div>
-                    <div class="w-5 h-5 rounded-full bg-red-linktree"></div>
-                </div>
-
-                <!-- Satélite 3: Artigos/UX (Documentos) -->
-                <div class="absolute top-1/4 -right-2 md:right-8 w-16 h-20 bg-[#F3F4F6] rounded-xl float-medium shadow-2xl z-20 flex flex-col p-3 border-t-8 border-blue-linktree -rotate-12">
-                    <div class="w-full h-2 bg-gray-300 rounded-full mb-2"></div>
-                    <div class="w-3/4 h-2 bg-gray-300 rounded-full mb-2"></div>
-                    <div class="w-full h-2 bg-gray-300 rounded-full"></div>
-                </div>
-
-                <!-- Satélite 4: Reflexões (Ideias) -->
-                <div class="absolute bottom-16 right-4 md:right-16 w-[70px] h-[70px] bg-purple-linktree rounded-br-2xl shadow-xl float-slow z-20 flex items-center justify-center transform rotate-12 border border-purple-300">
-                    <svg class="w-8 h-8 text-purple-900 opacity-60" fill="currentColor" viewBox="0 0 24 24"><path d="M14.017 21v-7.391c0-5.704 3.731-9.57 8.983-10.609l.995 2.151c-2.432.917-3.995 3.638-3.995 5.849h4v10h-9.983zm-14.017 0v-7.391c0-5.704 3.748-9.57 9-10.609l.996 2.151c-2.433.917-3.996 3.638-3.996 5.849h3.983v10h-9.983z"/></svg>
-                </div>
-            </div>
-
-            <!-- Conteúdo em Texto -->
-            <div class="w-full md:w-1/2 text-left">
-                <h1 class="text-5xl md:text-7xl font-black text-yellow-linktree tracking-tight leading-[1.1] mb-6">
-                    E ai, beleza?
-                </h1>
-                <p class="text-white text-lg md:text-xl mb-8 font-medium leading-relaxed max-w-lg">
-                    Esse site tem como objetivo guardar meus projetos já realizados e planos para o meus futuros projetos, espero que você goste ;P
-                </p>
-                <button class="bg-yellow-linktree text-black font-bold py-4 px-8 rounded-full text-lg hover:scale-105 transition-transform duration-300">
-                    Esse botão não funciona
-                </button>
-            </div>
-        </div>
-    </section>
 
     <!-- SEÇÃO PROJETOS (Ecossistema Apple) -->
     <section id="projetos" class="min-h-screen flex flex-col justify-center py-24 px-6 md:px-16 relative overflow-hidden bg-gray-900 border-b-2 border-gray-800" style="background-image: url('./wallpaper-projetos.jpg'); background-size: cover; background-position: center; background-attachment: fixed;">
